@@ -9,8 +9,8 @@ Reemplaza al gestor de publicaciones automático (Buffer/Gemini/Brevo/Canva), ar
 ## Decisiones (2026-11-29)
 
 - **WhatsApp**: links `wa.me` con texto armado; ella toca "Enviar". La API oficial queda para una spec posterior, cuando el flujo esté probado.
-- **Mail**: Resend por API (`fetch`, sin dependencias). Sale de `EMAIL_FROM` (dominio `serenellacoaching.com` verificado en Resend) con `reply-to` a la casilla de ella (`NOTIFY_EMAIL`). Sin `RESEND_API_KEY` no se envía nada y la app sigue funcionando.
-- **Casillas del dominio**: todavía no existen. El dominio está en Namecheap y sus DNS en Vercel, sin MX. Mientras tanto, la casilla de respuesta es su Gmail.
+- **Hosting y mail en Hostinger** (2026-11-29, reemplaza Vercel + Resend): el sitio corre como app Node.js en Hostinger y los mails salen por SMTP de la casilla `hola@serenellacoaching.com` (`nodemailer`), con `reply-to` a `NOTIFY_EMAIL`. Sin `SMTP_*` no se envía nada y la app sigue funcionando.
+- **DNS**: el dominio está en Namecheap con los nameservers apuntando a Hostinger, que administra el sitio, los MX, SPF y DKIM.
 - **Formularios públicos** escriben solo a través de funciones `security definer` (RPC). `anon` nunca lee ni inserta directo en tablas de clientes.
 - **Teléfonos**: si no traen código de país, se asume Uruguay (`598`).
 
@@ -45,14 +45,13 @@ API de WhatsApp Business, envíos automáticos o programados, plantillas editabl
 
 ## Configuración (la hace Facundo)
 
-1. Resend: crear la cuenta, agregar el dominio `serenellacoaching.com` y copiar sus registros DNS (MX/TXT de `send.` y DKIM) en Vercel DNS.
-2. Vercel: `RESEND_API_KEY`, `EMAIL_FROM="Serenella <hola@serenellacoaching.com>"`, `NOTIFY_EMAIL=<casilla de ella>`.
-3. Casilla para recibir correo (opcional): reenvío gratis con ImprovMX (MX en Vercel DNS → Gmail de ella), o Zoho Mail Free si quiere una casilla real.
+1. Hostinger: crear la casilla `hola@serenellacoaching.com` y comprobar que SPF, DKIM y DMARC estén en verde.
+2. Variables de la app en Hostinger: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` y `NOTIFY_EMAIL`.
 
 ## Criterios de aceptación
 
 - Con la anon key no se puede leer `inquiries`, `clients` ni `client_sessions`, y sí ejecutar las RPC.
-- Una consulta del sitio aparece en Consultas y le llega un mail a ella (si Resend está configurado).
+- Una consulta del sitio aparece en Consultas y le llega un mail a ella (si el SMTP está configurado).
 - Una ficha o encuesta ya respondida no se puede volver a enviar.
 - `whatsappUrl("099 210 299")` → `https://wa.me/59899210299` (test).
 - `npm run check`, `npm test` y `npm run build` pasan.

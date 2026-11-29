@@ -10,7 +10,8 @@
 - [ ] Iniciar sesión una primera vez con la cuenta Google elegida y asignar luego el rol `admin` a su perfil.
 - [ ] Volver a iniciar sesión y comprobar el alta de MFA.
 - [ ] Crear y configurar el carrusel gratuito de EmbedSocial, conectado a la cuenta administradora del perfil de Google.
-- [ ] Configurar en Vercel `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF` y `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` para Preview y Production.
+- [ ] Configurar en la app Node.js de Hostinger las variables de `.env.example` (Supabase, sitio, reseñas y `SMTP_*`).
+- [ ] Crear la casilla `hola@serenellacoaching.com` en Hostinger y comprobar SPF, DKIM y DMARC.
 - [ ] Mantener las variables de PayPal vacías hasta implementar el checkout.
 - [ ] Ejecutar `npm ci` y `npm run release:check` con las variables de producción.
 
@@ -31,7 +32,7 @@
 
 ## Publicación
 
-- [ ] Agregar y verificar los dominios apex y `www` en Vercel.
+- [ ] Cambiar en Namecheap los nameservers a `ns1.dns-parking.com` / `ns2.dns-parking.com` y verificar el dominio y `www` en Hostinger.
 - [ ] Reducir temporalmente el TTL DNS antes del cambio, si el proveedor lo permite.
 - [ ] Cambiar DNS solamente después de aprobar el preview.
 - [ ] Verificar HTTPS, redirección al dominio canónico y las rutas críticas tras la propagación.
@@ -39,4 +40,4 @@
 
 ## Rollback
 
-Si falla una ruta crítica, restaurar los registros DNS anteriores o promover en Vercel el último deployment sano. Las migraciones de este release son aditivas; no borrar datos durante el rollback.
+Si falla una ruta crítica, volver a deployar en Hostinger el último commit sano (o, si el problema es el DNS, restaurar los nameservers anteriores). Las migraciones de este release son aditivas; no borrar datos durante el rollback.

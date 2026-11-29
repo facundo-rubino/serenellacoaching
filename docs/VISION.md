@@ -22,7 +22,7 @@ Orden de prioridad:
 
 ## Principios técnicos
 
-- Stack actual: Next.js (App Router) + TypeScript + SCSS + Supabase (Postgres, Auth, RLS, Storage) + Vercel. No sumar dependencias sin motivo.
+- Stack actual: Next.js (App Router) + TypeScript + SCSS + Supabase (Postgres, Auth, RLS, Storage) + Hostinger (app Node.js y correo). No sumar dependencias sin motivo.
 - Toda tabla nueva: migración en `supabase/migrations`, RLS activado, políticas solo-admin salvo que sea contenido público.
 - Server actions en `src/lib/admin`, validación con `zod`.
 - Cada feature empieza con una spec en `docs/specs/` y se cierra con sus criterios de aceptación cumplidos.
@@ -36,7 +36,7 @@ Orden de prioridad:
 | 1 | [002 – Sesiones y terapias elegidas](specs/002-sesiones.md) | Hecha |
 | 2 | [003 – Admin simple (navegación y pantalla de inicio)](specs/003-admin-simple.md) | Hecha |
 | 2 | [004 – Importar clientes existentes](specs/004-importar-clientes.md) | Hecha (falta planilla real) |
-| 2 | [005 – Formularios propios, satisfacción y WhatsApp](specs/005-formularios-whatsapp.md) | Hecha (falta configurar Resend) |
+| 2 | [005 – Formularios propios, satisfacción y WhatsApp](specs/005-formularios-whatsapp.md) | Hecha (falta configurar el correo en Hostinger) |
 | 3 | API de WhatsApp Business (envíos automáticos) | Pendiente de spec |
 | 3 | Cursos online | Pendiente de spec |
 

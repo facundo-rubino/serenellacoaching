@@ -1,4 +1,5 @@
 import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
 
 type Email = {
   to: string;
@@ -9,22 +10,35 @@ type Email = {
 
 export const notifyEmail = () => process.env.NOTIFY_EMAIL?.trim() || null;
 
-/** Sends through Resend. Returns false (and sends nothing) when not configured or on failure. */
+let transport: Transporter | null = null;
+
+function getTransport() {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS;
+  if (!host || !user || !pass) return null;
+
+  const port = Number(process.env.SMTP_PORT) || 465;
+  transport ??= nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
+  return transport;
+}
+
+/** Sends through the mailbox SMTP (Hostinger). Returns false (and sends nothing) when not configured or on failure. */
 export async function sendEmail({ to, subject, text, replyTo }: Email) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim();
-  if (!apiKey || !from) return false;
+  const smtp = getTransport();
+  if (!smtp) return false;
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, text, reply_to: replyTo ?? notifyEmail() ?? undefined }),
+    await smtp.sendMail({
+      from: process.env.EMAIL_FROM?.trim() || process.env.SMTP_USER,
+      to,
+      subject,
+      text,
+      replyTo: replyTo ?? notifyEmail() ?? undefined,
     });
-    if (!response.ok) console.error(`Resend error ${response.status}`);
-    return response.ok;
+    return true;
   } catch {
-    console.error("Resend request failed");
+    console.error("SMTP send failed");
     return false;
   }
 }
