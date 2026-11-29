@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ClientRow, ClientSessionRow, ClientSummaryRow } from "./types";
+import type { ClientRow, ClientSessionRow, ClientSummaryRow, InquiryRow } from "./types";
 
 export type ClientFilters = {
   q?: string;
@@ -49,9 +49,14 @@ export async function listClientNames(supabase: SupabaseClient) {
   return (data ?? []) as { id: string; full_name: string }[];
 }
 
-export function whatsappUrl(phone: string | null) {
-  const digits = phone?.replace(/\D/g, "");
-  return digits ? `https://wa.me/${digits}` : null;
+// ponytail: numbers without country code are assumed Uruguayan (598); store "+54 …" for others.
+export function whatsappUrl(phone: string | null, text?: string) {
+  let digits = phone?.replace(/\D/g, "") ?? "";
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = `598${digits.slice(1)}`;
+  else if (digits.length === 8) digits = `598${digits}`;
+  if (!digits) return null;
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
 export async function listTherapies(supabase: SupabaseClient) {
@@ -67,7 +72,7 @@ export async function listTherapies(supabase: SupabaseClient) {
 export async function listClientSessions(supabase: SupabaseClient, clientId: string) {
   const { data, error } = await supabase
     .from("client_sessions")
-    .select("id,client_id,therapy_id,therapy_label,session_date,modality,amount,paid,notes")
+    .select("id,client_id,therapy_id,therapy_label,session_date,modality,amount,paid,notes,survey_token,survey_score,survey_comment,survey_answered_at")
     .eq("client_id", clientId)
     .order("session_date", { ascending: false })
     .returns<ClientSessionRow[]>();
@@ -82,4 +87,16 @@ export async function listClientSummaries(supabase: SupabaseClient) {
     .returns<ClientSummaryRow[]>();
   if (error) throw error;
   return new Map((data ?? []).map((row) => [row.client_id, row]));
+}
+
+export async function listInquiries(supabase: SupabaseClient) {
+  const { data, error } = await supabase
+    .from("inquiries")
+    .select("id,kind,course_label,full_name,phone,email,message,client_id,handled_at,created_at")
+    .order("handled_at", { ascending: false, nullsFirst: true })
+    .order("created_at", { ascending: false })
+    .limit(100)
+    .returns<InquiryRow[]>();
+  if (error) throw error;
+  return data ?? [];
 }

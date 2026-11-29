@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { whatsappUrl } from "@/lib/admin/clients";
 import { getHomeStats } from "@/lib/admin/dashboard";
+import { recontactMessage } from "@/lib/admin/messages";
 import { formatSince } from "@/lib/admin/session-summary";
 import styles from "../admin.module.scss";
 
@@ -28,6 +29,15 @@ export default async function AdminHomePage() {
         </div>
       </header>
 
+      {stats.pendingInquiries > 0 ? (
+        <article className={styles.panel}>
+          <h2>
+            {stats.pendingInquiries === 1 ? "Tenés 1 consulta sin responder" : `Tenés ${stats.pendingInquiries} consultas sin responder`}
+          </h2>
+          <p><Link className={styles.primaryAction} href="/admin/consultas">Ver consultas</Link></p>
+        </article>
+      ) : null}
+
       <div className={styles.metrics}>
         <article>
           <strong>{stats.sessionsThisMonth}</strong>
@@ -51,7 +61,7 @@ export default async function AdminHomePage() {
         ) : (
           <ul className={styles.plainList}>
             {stats.toContact.map(({ client, days }) => {
-              const whatsapp = whatsappUrl(client.phone);
+              const whatsapp = whatsappUrl(client.phone, recontactMessage(client.full_name));
               return (
                 <li key={client.id}>
                   <Link href={`/admin/clientes/${client.id}`}>
@@ -69,6 +79,30 @@ export default async function AdminHomePage() {
           </ul>
         )}
         <p><Link href="/admin/clientes/recontactar">Ver todos →</Link></p>
+      </article>
+
+      <article className={styles.panel}>
+        <h2>Cómo se sienten tus clientes</h2>
+        {stats.satisfaction.average === null ? (
+          <p>Todavía no hay opiniones. Después de una sesión, tocá “Pedir opinión” en la ficha del cliente.</p>
+        ) : (
+          <>
+            <p>
+              <strong>{stats.satisfaction.average.toFixed(1)} de 5</strong> ·{" "}
+              {stats.satisfaction.count === 1 ? "1 opinión" : `${stats.satisfaction.count} opiniones`} en los últimos 3 meses
+            </p>
+            <ul className={styles.plainList}>
+              {stats.satisfaction.latestComments.map((row) => (
+                <li key={row.id}>
+                  <Link href={`/admin/clientes/${row.clients.id}`}>
+                    <strong>{row.clients.full_name} · {"★".repeat(row.survey_score)}</strong>
+                    <small>“{row.survey_comment}”</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </article>
 
       <div className={styles.columns}>

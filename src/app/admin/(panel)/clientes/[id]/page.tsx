@@ -3,8 +3,23 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AdminActionForm } from "../../../AdminActionForm";
 import { requireAdmin } from "@/lib/admin/auth";
-import { createSessionAction, deleteSessionAction, setClientArchivedAction, updateClientAction } from "@/lib/admin/actions";
-import { getClient, listClientNames, listClientPlaces, listClientSessions, listClientSummaries, listTherapies, whatsappUrl } from "@/lib/admin/clients";
+import {
+  createSessionAction,
+  deleteSessionAction,
+  emailClientLinkAction,
+  setClientArchivedAction,
+  updateClientAction,
+} from "@/lib/admin/actions";
+import { intakeMessage, surveyMessage } from "@/lib/admin/messages";
+import {
+  getClient,
+  listClientNames,
+  listClientPlaces,
+  listClientSessions,
+  listClientSummaries,
+  listTherapies,
+  whatsappUrl,
+} from "@/lib/admin/clients";
 import { formatSince, summarizeSessions } from "@/lib/admin/session-summary";
 import { ClientFields, ClientSubmit } from "../ClientForm";
 import { SessionFields } from "../SessionFields";
@@ -33,7 +48,10 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const summary = summarizeSessions(sessions, client.first_visit_date);
   const daysSince = (await listClientSummaries(supabase)).get(id)?.days_since_last ?? null;
   const sinceLabel = summary.firstVisit
-    ? new Date(`${summary.firstVisit}T00:00:00`).toLocaleDateString("es-AR", { month: "long", year: "numeric" })
+    ? new Date(`${summary.firstVisit}T00:00:00`).toLocaleDateString("es-AR", {
+        month: "long",
+        year: "numeric",
+      })
     : null;
   const whatsapp = whatsappUrl(client.phone);
   const archived = Boolean(client.archived_at);
@@ -49,13 +67,66 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </p>
         </div>
         {whatsapp ? (
-          <a className={styles.secondaryButton} href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <a
+            className={styles.secondaryButton}
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Abrir WhatsApp
           </a>
         ) : null}
       </header>
 
-      <AdminActionForm className={styles.editorForm} action={updateClientAction} successMessage="Cliente guardado.">
+      <article className={styles.panel}>
+        <h2>Ficha</h2>
+        {client.intake_completed_at ? (
+          <p>
+            Completó su ficha el {new Date(client.intake_completed_at).toLocaleDateString("es-UY")}.
+          </p>
+        ) : (
+          <>
+            <p>
+              Todavía no completó su ficha. Mandale el link para que cargue sus datos y su
+              consentimiento.
+            </p>
+            <div className={styles.bigActions}>
+              {client.phone ? (
+                <a
+                  className={styles.secondaryButton}
+                  href={
+                    whatsappUrl(
+                      client.phone,
+                      intakeMessage(client.full_name, client.intake_token),
+                    ) ?? undefined
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Mandar ficha por WhatsApp
+                </a>
+              ) : null}
+              {client.email ? (
+                <AdminActionForm
+                  action={emailClientLinkAction}
+                  successMessage="Mail enviado."
+                  pendingMessage="Enviando mail..."
+                >
+                  <input type="hidden" name="kind" value="ficha" />
+                  <input type="hidden" name="id" value={client.id} />
+                  <ClientSubmit label="Mandar ficha por mail" />
+                </AdminActionForm>
+              ) : null}
+            </div>
+          </>
+        )}
+      </article>
+
+      <AdminActionForm
+        className={styles.editorForm}
+        action={updateClientAction}
+        successMessage="Cliente guardado."
+      >
         <ClientFields client={client} cities={places.cities} areas={places.areas} people={people} />
         <ClientSubmit label="Guardar cambios" />
       </AdminActionForm>
@@ -84,25 +155,67 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </AdminActionForm>
 
         {sessions.map((session) => (
-          <AdminActionForm
+          <div
             key={session.id}
-            className={styles.deleteForm}
-            action={deleteSessionAction}
-            successMessage="Sesión eliminada."
-            confirmation={{
-              title: `¿Eliminar la sesión de ${client.full_name} del ${new Date(`${session.session_date}T00:00:00`).toLocaleDateString("es-AR")}?`,
-              description: "Se borra del historial y no se puede deshacer.",
-              confirmLabel: "Eliminar",
-            }}
+            className={styles.editorItem}
+            style={{ display: "grid", gap: 8, padding: 14 }}
           >
-            <input type="hidden" name="id" value={session.id} />
-            <span>
-              {new Date(`${session.session_date}T00:00:00`).toLocaleDateString("es-AR")} · {session.therapy_label ?? "Sin terapia"}
-              {session.modality === "online" ? " · Online" : ""}
-              {session.paid ? "" : " · Sin pagar"}
-            </span>
-            <ClientSubmit label="Eliminar" />
-          </AdminActionForm>
+            <AdminActionForm
+              className={styles.deleteForm}
+              action={deleteSessionAction}
+              successMessage="Sesión eliminada."
+              confirmation={{
+                title: `¿Eliminar la sesión de ${client.full_name} del ${new Date(`${session.session_date}T00:00:00`).toLocaleDateString("es-AR")}?`,
+                description: "Se borra del historial y no se puede deshacer.",
+                confirmLabel: "Eliminar",
+              }}
+            >
+              <input type="hidden" name="id" value={session.id} />
+              <span>
+                {new Date(`${session.session_date}T00:00:00`).toLocaleDateString("es-AR")} ·{" "}
+                {session.therapy_label ?? "Sin terapia"}
+                {session.modality === "online" ? " · Online" : ""}
+                {session.paid ? "" : " · Sin pagar"}
+              </span>
+              <ClientSubmit label="Eliminar" />
+            </AdminActionForm>
+            {session.survey_answered_at ? (
+              <p>
+                Opinión: {"★".repeat(session.survey_score ?? 0)}
+                {"☆".repeat(5 - (session.survey_score ?? 0))}
+                {session.survey_comment ? ` · “${session.survey_comment}”` : ""}
+              </p>
+            ) : (
+              <div className={styles.bigActions}>
+                {client.phone ? (
+                  <a
+                    className={styles.secondaryButton}
+                    href={
+                      whatsappUrl(
+                        client.phone,
+                        surveyMessage(client.full_name, session.survey_token),
+                      ) ?? undefined
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Pedir opinión por WhatsApp
+                  </a>
+                ) : null}
+                {client.email ? (
+                  <AdminActionForm
+                    action={emailClientLinkAction}
+                    successMessage="Mail enviado."
+                    pendingMessage="Enviando mail..."
+                  >
+                    <input type="hidden" name="kind" value="encuesta" />
+                    <input type="hidden" name="id" value={session.id} />
+                    <ClientSubmit label="Pedir opinión por mail" />
+                  </AdminActionForm>
+                ) : null}
+              </div>
+            )}
+          </div>
         ))}
       </article>
 
@@ -115,7 +228,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             ? undefined
             : {
                 title: `¿Archivar a ${client.full_name}?`,
-                description: "Deja de aparecer en la lista, pero no se pierde ningún dato ni su historial.",
+                description:
+                  "Deja de aparecer en la lista, pero no se pierde ningún dato ni su historial.",
                 confirmLabel: "Archivar",
               }
         }

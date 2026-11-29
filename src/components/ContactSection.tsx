@@ -51,9 +51,7 @@ export function ContactSection({ contact, compact = false, heading }: ContactSec
               Contanos tus intereses y coordinamos un primer encuentro para comenzar este camino
               juntos.
             </p>
-            <a href={contact.formUrl} target="_blank" rel="noreferrer">
-              Comenzar
-            </a>
+            <a href="/contacto#formulario">Comenzar</a>
           </aside>
         </div>
       </div>

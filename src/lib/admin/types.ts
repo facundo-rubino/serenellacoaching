@@ -140,6 +140,8 @@ export type ClientRow = {
   consent_at: string | null;
   notes: string | null;
   archived_at: string | null;
+  intake_token: string;
+  intake_completed_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -154,6 +156,23 @@ export type ClientSessionRow = {
   amount: number | null;
   paid: boolean;
   notes: string | null;
+  survey_token: string;
+  survey_score: number | null;
+  survey_comment: string | null;
+  survey_answered_at: string | null;
+};
+
+export type InquiryRow = {
+  id: string;
+  kind: "contacto" | "curso";
+  course_label: string | null;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  message: string | null;
+  client_id: string | null;
+  handled_at: string | null;
+  created_at: string;
 };
 
 export type ClientSummaryRow = {

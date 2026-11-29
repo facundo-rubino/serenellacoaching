@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listClientSummaries, listClients, whatsappUrl } from "@/lib/admin/clients";
+import { recontactMessage } from "@/lib/admin/messages";
 import { formatSince } from "@/lib/admin/session-summary";
 import styles from "../../../admin.module.scss";
 
@@ -35,7 +36,7 @@ export default async function RecontactPage() {
       ) : (
         <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}>
           {rows.map(({ client, days }) => {
-            const whatsapp = whatsappUrl(client.phone);
+            const whatsapp = whatsappUrl(client.phone, recontactMessage(client.full_name));
             return (
               <li key={client.id} className={styles.editorItem} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: 14 }}>
                 <Link href={`/admin/clientes/${client.id}`} style={{ display: "grid", gap: 3 }}>
