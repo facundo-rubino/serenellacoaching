@@ -9,4 +9,9 @@
     color: $color-muted;
     font-size: 1.08rem;
   }
+
+  > form,
+  > div {
+    margin-top: 28px;
+  }
 }

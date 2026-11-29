@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/ContactSection";
+import { InquiryForm } from "@/components/InquiryForm";
 import { SectionHeading } from "@/components/SectionHeading";
 import { getPublicContent } from "@/lib/content/public";
 import styles from "./page.module.scss";
@@ -28,6 +29,7 @@ export default async function ContactPage() {
           level={1}
         />
         <p>{hero?.body ?? "Escribime o completá el formulario para conversar sobre tus intereses."}</p>
+        <InquiryForm />
       </section>
       <ContactSection contact={contactInfo} compact />
     </main>

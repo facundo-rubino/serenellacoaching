@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { ContentBlock, ContentCard as ContentCardType } from "@/lib/content/types";
 import styles from "./ContentPage.module.scss";
 
@@ -7,9 +8,10 @@ type ContentDetailPageProps = {
   item: ContentCardType;
   backHref: string;
   backLabel: string;
+  children?: ReactNode;
 };
 
-export function ContentDetailPage({ item, backHref, backLabel }: ContentDetailPageProps) {
+export function ContentDetailPage({ item, backHref, backLabel, children }: ContentDetailPageProps) {
   const blocks: ContentBlock[] =
     item.blocks.length > 0
       ? item.blocks
@@ -46,6 +48,7 @@ export function ContentDetailPage({ item, backHref, backLabel }: ContentDetailPa
               return <p key={block.id ?? `${block.type}-${index}`}>{block.content}</p>;
             })}
           </div>
+          {children}
         </div>
       </article>
     </main>

@@ -115,3 +115,70 @@ export type AdminAdvancedData = {
   pages: AdminPageRow[];
   mediaAssets: AdminMediaAssetRow[];
 };
+
+export const referralSources = [
+  { value: "recomendacion", label: "Recomendación" },
+  { value: "instagram", label: "Instagram" },
+  { value: "facebook", label: "Facebook" },
+  { value: "google", label: "Google" },
+  { value: "sitio_web", label: "Sitio web" },
+  { value: "otro", label: "Otro" },
+] as const;
+
+export type ClientRow = {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  city: string | null;
+  area: string | null;
+  country: string | null;
+  birth_date: string | null;
+  referral_source: (typeof referralSources)[number]["value"] | null;
+  referred_by: string | null;
+  first_visit_date: string | null;
+  consent_at: string | null;
+  notes: string | null;
+  archived_at: string | null;
+  intake_token: string;
+  intake_completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ClientSessionRow = {
+  id: string;
+  client_id: string;
+  therapy_id: string | null;
+  therapy_label: string | null;
+  session_date: string;
+  modality: "presencial" | "online";
+  amount: number | null;
+  paid: boolean;
+  notes: string | null;
+  survey_token: string;
+  survey_score: number | null;
+  survey_comment: string | null;
+  survey_answered_at: string | null;
+};
+
+export type InquiryRow = {
+  id: string;
+  kind: "contacto" | "curso";
+  course_label: string | null;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  message: string | null;
+  client_id: string | null;
+  handled_at: string | null;
+  created_at: string;
+};
+
+export type ClientSummaryRow = {
+  client_id: string;
+  first_visit: string | null;
+  last_visit: string | null;
+  sessions_count: number;
+  days_since_last: number | null;
+};

@@ -30,7 +30,7 @@ Las imágenes públicas viven en `public/assets/img`.
 
 ## Supabase
 
-1. Crear un proyecto Supabase y configurar en Vercel/local:
+1. Crear un proyecto Supabase y configurar en Hostinger/local:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `NEXT_PUBLIC_SITE_URL`
@@ -67,32 +67,23 @@ La home muestra una única instancia del widget gratuito de EmbedSocial. El bot�
 3. Copiar únicamente el valor `data-ref` del código JavaScript generado para el widget AI (`embedsocial-hashtag`) y configurar:
    - `NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF`
    - `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` con el enlace HTTPS al perfil público de Google.
-4. Agregar ambas variables en local, Preview y Production de Vercel.
+4. Agregar ambas variables en local y en la app de Hostinger.
 
 El plan gratuito informado por EmbedSocial admite 500 visualizaciones mensuales. Como el widget está en la home, conviene controlar ese consumo durante el primer mes. Los testimonios manuales permanecen en Supabase y en `/admin` como respaldo, pero no se muestran públicamente. Si el widget no está configurado o su script falla, la home conserva el mensaje y el enlace directo a Google cuando esté configurado.
 
-## Deploy en Vercel
+## Deploy en Hostinger
 
-El repo queda preparado para Vercel con `vercel.json`, headers básicos de seguridad y `/api/health` para smoke tests.
+Hostinger aloja el sitio (app Node.js) y el correo. Los headers de seguridad están en `next.config.ts` y `/api/health` sirve para las pruebas de humo.
 
-Para migrar desde Hostinger sin cortar producción:
+Requisito: un plan con **Node.js Web App** (Business, Cloud o VPS). Los planes sin Node no pueden correr el admin ni los formularios.
 
-1. Importar el repositorio en Vercel y configurar todas las variables obligatorias de `.env.example`.
-2. Ejecutar `npm run release:check` con las mismas variables que tendrá producción.
-3. Deployar a preview y validar:
-   - `/`
-   - `/admin/login`
-   - `/api/health`
-   - `/robots.txt`
-   - `/sitemap.xml`
-4. Confirmar que `/api/health` responde HTTP 200 y `checks.database: "ok"`.
-5. Agregar `serenellacoaching.com` y `www.serenellacoaching.com` al proyecto de Vercel.
-6. Mantener Hostinger como producción hasta que el preview de Vercel esté validado.
-7. Cambiar DNS en Hostinger cuando esté todo listo:
-   - dominio raíz/apex: `A` hacia `76.76.21.21`
-   - `www`: `CNAME` hacia el destino que indique Vercel en el dashboard
-8. Verificar SSL, navegación pública, formulario de contacto, login y MFA antes de apagar el hosting anterior.
-
-Nota: Vercel Hobby es para uso personal/no comercial. Para un sitio comercial o con pagos PayPal, planificar Vercel Pro o elegir un hosting que permita uso comercial en free tier.
+1. En hPanel: **Websites → Add website → Node.js Web App**, conectar el repo de GitHub (rama `main`).
+   - Node 22 o superior, build `npm ci && npm run build`, start `npm run start`.
+2. Cargar las variables de `.env.example`: Supabase, sitio, reseñas y `SMTP_*` / `EMAIL_FROM` / `NOTIFY_EMAIL`.
+3. Probar en la URL temporal de Hostinger: `/`, `/contacto`, `/admin/login`, `/api/health` (HTTP 200 y `checks.database: "ok"`), `/robots.txt` y `/sitemap.xml`.
+4. DNS: en Namecheap, **Domain → Nameservers → Custom DNS** con `ns1.dns-parking.com` y `ns2.dns-parking.com`. Hostinger crea el registro A del sitio, los MX, SPF y DKIM.
+5. Correo: en hPanel, **Emails**, crear `hola@serenellacoaching.com` y comprobar que SPF, DKIM y DMARC estén en verde.
+6. Supabase Auth: el Site URL y los redirects de `/admin/auth/callback` tienen que usar el dominio final.
+7. Comprobar SSL, el formulario de contacto (que llegue el mail), el login y el MFA.
 
 La lista operativa completa para el lanzamiento y rollback está en [`RELEASE.md`](./RELEASE.md).
