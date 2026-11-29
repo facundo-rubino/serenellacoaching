@@ -11,15 +11,7 @@ import {
   updateClientAction,
 } from "@/lib/admin/actions";
 import { intakeMessage, surveyMessage } from "@/lib/admin/messages";
-import {
-  getClient,
-  listClientNames,
-  listClientPlaces,
-  listClientSessions,
-  listClientSummaries,
-  listTherapies,
-  whatsappUrl,
-} from "@/lib/admin/clients";
+import { getClient, listClientNames, listClientPlaces, listClientSessions, listClientSummaries, listTherapies, listWhatsappMessages, whatsappUrl } from "@/lib/admin/clients";
 import { formatSince, summarizeSessions } from "@/lib/admin/session-summary";
 import { ClientFields, ClientSubmit } from "../ClientForm";
 import { SessionFields } from "../SessionFields";
@@ -31,6 +23,14 @@ export const metadata = {
   title: "Cliente",
 };
 
+const whatsappStatus = {
+  received: "",
+  sent: "Enviado",
+  delivered: "Entregado",
+  read: "Leído",
+  failed: "No se pudo enviar",
+} as const;
+
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
@@ -39,11 +39,12 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const client = await getClient(supabase, id);
   if (!client) notFound();
 
-  const [places, people, therapies, sessions] = await Promise.all([
+  const [places, people, therapies, sessions, whatsappMessages] = await Promise.all([
     listClientPlaces(supabase),
     listClientNames(supabase),
     listTherapies(supabase),
     listClientSessions(supabase, id),
+    listWhatsappMessages(supabase, client.phone_wa),
   ]);
   const summary = summarizeSessions(sessions, client.first_visit_date);
   const daysSince = (await listClientSummaries(supabase)).get(id)?.days_since_last ?? null;
@@ -218,6 +219,27 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </div>
         ))}
       </article>
+
+      {whatsappMessages.length > 0 ? (
+        <article className={styles.panel}>
+          <h2>WhatsApp</h2>
+          {client.whatsapp_opt_out ? <p>Pidió no recibir mensajes automáticos.</p> : null}
+          <ul className={styles.plainList}>
+            {whatsappMessages.map((message) => (
+              <li key={message.id}>
+                <span>
+                  <strong>{message.direction === "in" ? "Te escribió" : "Enviado automático"}</strong>
+                  {" · "}
+                  {new Date(message.created_at).toLocaleString("es-UY", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  <br />
+                  <small style={{ whiteSpace: "pre-wrap" }}>{message.body}</small>
+                </span>
+                <small>{whatsappStatus[message.status]}{message.error ? ` (${message.error})` : ""}</small>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ) : null}
 
       <AdminActionForm
         className={styles.deleteForm}
