@@ -1,5 +1,4 @@
-import type { NextConfig } from "next";
-
+// .mjs (not .ts): Hostinger's old glibc forces Next's WASM SWC, which can't load a TS config.
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -15,7 +14,8 @@ const contentSecurityPolicy = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
