@@ -23,7 +23,7 @@ export default async function InquiriesPage() {
       <header className={styles.adminHeader}>
         <div>
           <h1>Consultas</h1>
-          <p>{pending === 0 ? "Respondiste todo 🌿" : `${pending} sin responder`} · Llegan desde el formulario del sitio</p>
+          <p>{pending === 0 ? "Respondiste todo 🌿" : `${pending} sin responder`} · Llegan desde el sitio y de números nuevos que te escriben por WhatsApp</p>
         </div>
       </header>
 
@@ -39,6 +39,7 @@ export default async function InquiriesPage() {
             <p>
               {date}
               {inquiry.course_label ? ` · Curso: ${inquiry.course_label}` : ""}
+              {inquiry.kind === "whatsapp" ? " · Te escribió por WhatsApp" : ""}
               {inquiry.handled_at ? " · Respondida" : ""}
             </p>
             {inquiry.message ? <p style={{ whiteSpace: "pre-wrap" }}>{inquiry.message}</p> : null}

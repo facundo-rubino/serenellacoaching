@@ -1,10 +1,13 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { getAdminSiteData } from "@/lib/admin/data";
+import { getWhatsappSettings } from "@/lib/admin/clients";
+import { whatsappConfigured } from "@/lib/whatsapp/cloud";
 import {
   deleteContentBlockAction,
   deleteContentItemAction,
   deleteFaqAction,
   updateContactSettingsAction,
+  updateWhatsappSettingsAction,
   upsertContentBlockAction,
   upsertContentItemAction,
   upsertFaqAction,
@@ -200,9 +203,16 @@ function FaqForm({ item, position, isOwner }: { item?: AdminFaqRow; position: nu
   );
 }
 
+const whatsappAutomations = [
+  { name: "ficha_enabled", label: "Bienvenida con la ficha", help: "Cuando cargás un cliente nuevo que todavía no completó su ficha." },
+  { name: "encuesta_enabled", label: "Encuesta después de la sesión", help: "Al día siguiente, a las 10 de la mañana." },
+  { name: "acuse_enabled", label: "Respuesta automática a consultas del sitio", help: "Avisa que recibiste el mensaje (y por qué curso consultó)." },
+  { name: "alerta_enabled", label: "Avisarme si alguien pone 3 estrellas o menos", help: "Te llega a tu WhatsApp para que puedas escribirle." },
+] as const;
+
 export default async function AdminSitePage() {
   const { supabase, isOwner } = await requireAdmin();
-  const data = await getAdminSiteData(supabase);
+  const [data, whatsapp] = await Promise.all([getAdminSiteData(supabase), getWhatsappSettings(supabase)]);
 
   return (
     <>
@@ -273,6 +283,37 @@ export default async function AdminSitePage() {
             </label>
             <TechField isOwner={isOwner} name="map_embed_url" label="Mapa embed" defaultValue={data.contact.map_embed_url} wide />
             <TechField isOwner={isOwner} name="form_url" label="Formulario" defaultValue={data.contact.form_url} wide />
+            <AdminSubmitButton>Guardar</AdminSubmitButton>
+          </AdminActionForm>
+        ) : null}
+      </details>
+
+      <details className={styles.panel}>
+        <PanelSummary title="Mensajes automáticos de WhatsApp" description="Qué se manda solo desde tu número" />
+        {!whatsappConfigured() ? (
+          <p>Todavía no está conectado a WhatsApp. Lo que actives acá empieza a salir cuando Facundo termine la conexión.</p>
+        ) : null}
+        {whatsapp ? (
+          <AdminActionForm action={updateWhatsappSettingsAction} className={styles.editorForm} successMessage="Mensajes automáticos guardados">
+            {whatsappAutomations.map((automation) => (
+              <label key={automation.name} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <input
+                  name={automation.name}
+                  type="checkbox"
+                  defaultChecked={whatsapp[automation.name]}
+                  style={{ width: "auto", minHeight: 0, marginTop: 4 }}
+                />
+                <span>
+                  <strong>{automation.label}</strong>
+                  <br />
+                  <small>{automation.help}</small>
+                </span>
+              </label>
+            ))}
+            <label>
+              Tu WhatsApp para los avisos
+              <input name="alert_phone" type="tel" inputMode="tel" defaultValue={whatsapp.alert_phone ?? ""} placeholder="099 123 456" />
+            </label>
             <AdminSubmitButton>Guardar</AdminSubmitButton>
           </AdminActionForm>
         ) : null}

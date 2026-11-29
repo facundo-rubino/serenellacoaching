@@ -71,6 +71,15 @@ export function ClientFields({ client, cities, areas, people }: ClientFormProps)
             Notas
             <textarea name="notes" rows={4} defaultValue={client?.notes ?? ""} />
           </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <input
+              name="whatsapp_opt_out"
+              type="checkbox"
+              defaultChecked={client?.whatsapp_opt_out ?? false}
+              style={{ width: "auto", minHeight: 0 }}
+            />
+            No mandarle mensajes automáticos por WhatsApp
+          </label>
         </div>
       </details>
       <label style={{ display: "flex", alignItems: "center", gap: 10 }}>

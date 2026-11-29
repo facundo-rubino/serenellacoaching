@@ -142,6 +142,8 @@ export type ClientRow = {
   archived_at: string | null;
   intake_token: string;
   intake_completed_at: string | null;
+  whatsapp_opt_out: boolean;
+  phone_wa: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -162,9 +164,27 @@ export type ClientSessionRow = {
   survey_answered_at: string | null;
 };
 
+export type WhatsappMessageRow = {
+  id: string;
+  direction: "in" | "out";
+  template: string | null;
+  body: string | null;
+  status: "received" | "sent" | "delivered" | "read" | "failed";
+  error: string | null;
+  created_at: string;
+};
+
+export type WhatsappSettingsRow = {
+  ficha_enabled: boolean;
+  encuesta_enabled: boolean;
+  acuse_enabled: boolean;
+  alerta_enabled: boolean;
+  alert_phone: string | null;
+};
+
 export type InquiryRow = {
   id: string;
-  kind: "contacto" | "curso";
+  kind: "contacto" | "curso" | "whatsapp";
   course_label: string | null;
   full_name: string;
   phone: string | null;

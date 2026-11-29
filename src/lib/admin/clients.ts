@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ClientRow, ClientSessionRow, ClientSummaryRow, InquiryRow } from "./types";
+import type { ClientRow, ClientSessionRow, ClientSummaryRow, InquiryRow, WhatsappMessageRow, WhatsappSettingsRow } from "./types";
 
 export type ClientFilters = {
   q?: string;
@@ -50,13 +50,18 @@ export async function listClientNames(supabase: SupabaseClient) {
 }
 
 // ponytail: numbers without country code are assumed Uruguayan (598); store "+54 …" for others.
-export function whatsappUrl(phone: string | null, text?: string) {
+// Mirrored in SQL by public.wa_phone() (migration 202611300001): keep both in sync.
+export function waPhone(phone: string | null) {
   let digits = phone?.replace(/\D/g, "") ?? "";
   if (digits.startsWith("00")) digits = digits.slice(2);
   else if (digits.startsWith("0")) digits = `598${digits.slice(1)}`;
   else if (digits.length === 8) digits = `598${digits}`;
-  if (!digits) return null;
-  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+  return digits || null;
+}
+
+export function whatsappUrl(phone: string | null, text?: string) {
+  const digits = waPhone(phone);
+  return digits ? `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}` : null;
 }
 
 export async function listTherapies(supabase: SupabaseClient) {
@@ -99,4 +104,26 @@ export async function listInquiries(supabase: SupabaseClient) {
     .returns<InquiryRow[]>();
   if (error) throw error;
   return data ?? [];
+}
+
+export async function listWhatsappMessages(supabase: SupabaseClient, phoneWa: string | null) {
+  if (!phoneWa) return [];
+  const { data, error } = await supabase
+    .from("whatsapp_messages")
+    .select("id,direction,template,body,status,error,created_at")
+    .eq("phone_wa", phoneWa)
+    .order("created_at", { ascending: false })
+    .limit(30)
+    .returns<WhatsappMessageRow[]>();
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getWhatsappSettings(supabase: SupabaseClient) {
+  const { data, error } = await supabase
+    .from("whatsapp_settings")
+    .select("ficha_enabled,encuesta_enabled,acuse_enabled,alerta_enabled,alert_phone")
+    .maybeSingle<WhatsappSettingsRow>();
+  if (error) throw error;
+  return data;
 }

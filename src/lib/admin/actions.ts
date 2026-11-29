@@ -487,6 +487,7 @@ function clientPayload(formData: FormData) {
     referred_by: optionalUuid(formData, "referred_by"),
     first_visit_date: optionalDateSchema.parse(nullableFormString(formData, "first_visit_date")),
     notes: nullableFormString(formData, "notes"),
+    whatsapp_opt_out: formData.get("whatsapp_opt_out") === "on",
   };
 }
 
@@ -661,4 +662,24 @@ export async function emailClientLinkAction(formData: FormData) {
     text,
   });
   if (!sent) throw new Error("No se pudo enviar el mail. Mandalo por WhatsApp.");
+}
+
+export async function updateWhatsappSettingsAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const checked = (key: string) => formData.get(key) === "on";
+  const alertPhone = nullableFormString(formData, "alert_phone");
+  if (checked("alerta_enabled") && !alertPhone) throw new Error("Escribí tu WhatsApp para recibir los avisos.");
+
+  const { error } = await supabase
+    .from("whatsapp_settings")
+    .update({
+      ficha_enabled: checked("ficha_enabled"),
+      encuesta_enabled: checked("encuesta_enabled"),
+      acuse_enabled: checked("acuse_enabled"),
+      alerta_enabled: checked("alerta_enabled"),
+      alert_phone: alertPhone,
+    })
+    .eq("id", true);
+  if (error) throw error;
+  revalidatePath("/admin/sitio");
 }
