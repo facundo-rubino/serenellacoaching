@@ -17,16 +17,27 @@ type Plan = { to: string; template: string; params: string[]; label: string } | 
 const MAX_ATTEMPTS = 3;
 const STALE_MS = 48 * 60 * 60 * 1000;
 
-type Person = { full_name: string; phone_wa: string | null; whatsapp_opt_out: boolean; archived_at: string | null };
+type Person = {
+  full_name: string;
+  phone_wa: string | null;
+  whatsapp_opt_out: boolean;
+  archived_at: string | null;
+};
 
 const unreachable = (person: Person | null | undefined) =>
-  !person ? "La persona ya no existe" :
-  person.archived_at ? "Cliente archivado" :
-  person.whatsapp_opt_out ? "Pidió no recibir mensajes" :
-  !person.phone_wa ? "Sin WhatsApp" : null;
+  !person
+    ? "La persona ya no existe"
+    : person.archived_at
+      ? "Cliente archivado"
+      : person.whatsapp_opt_out
+        ? "Pidió no recibir mensajes"
+        : !person.phone_wa
+          ? "Sin WhatsApp"
+          : null;
 
 async function plan(supabase: SupabaseClient, item: OutboxItem): Promise<Plan> {
-  if (Date.now() - new Date(item.send_at).getTime() > STALE_MS) return { skip: "Se atrasó más de 48 h" };
+  if (Date.now() - new Date(item.send_at).getTime() > STALE_MS)
+    return { skip: "Se atrasó más de 48 h" };
 
   if (item.kind === "ficha") {
     const { data: client } = await supabase
@@ -34,34 +45,62 @@ async function plan(supabase: SupabaseClient, item: OutboxItem): Promise<Plan> {
       .select("full_name,phone_wa,whatsapp_opt_out,archived_at,intake_token,intake_completed_at")
       .eq("id", item.ref_id)
       .maybeSingle<Person & { intake_token: string; intake_completed_at: string | null }>();
-    const reason = unreachable(client) ?? (client?.intake_completed_at ? "Ya completó la ficha" : null);
+    const reason =
+      unreachable(client) ?? (client?.intake_completed_at ? "Ya completó la ficha" : null);
     if (reason || !client) return { skip: reason ?? "" };
-    return { to: client.phone_wa!, template: "ficha_admision", params: [firstName(client.full_name), intakeUrl(client.intake_token)], label: "Ficha de admisión" };
+    return {
+      to: client.phone_wa!,
+      template: "ficha_admision",
+      params: [firstName(client.full_name), intakeUrl(client.intake_token)],
+      label: "Ficha de admisión",
+    };
   }
 
   if (item.kind === "encuesta" || item.kind === "alerta") {
     const { data: session } = await supabase
       .from("client_sessions")
-      .select("survey_token,survey_score,survey_comment,survey_answered_at,clients(full_name,phone_wa,whatsapp_opt_out,archived_at)")
+      .select(
+        "survey_token,survey_score,survey_comment,survey_answered_at,clients(full_name,phone_wa,whatsapp_opt_out,archived_at)",
+      )
       .eq("id", item.ref_id)
-      .maybeSingle<{ survey_token: string; survey_score: number | null; survey_comment: string | null; survey_answered_at: string | null; clients: Person }>();
+      .maybeSingle<{
+        survey_token: string;
+        survey_score: number | null;
+        survey_comment: string | null;
+        survey_answered_at: string | null;
+        clients: Person;
+      }>();
     if (!session) return { skip: "La sesión ya no existe" };
 
     if (item.kind === "alerta") {
-      const { data: settings } = await supabase.from("whatsapp_settings").select("alert_phone").maybeSingle<{ alert_phone: string | null }>();
+      const { data: settings } = await supabase
+        .from("whatsapp_settings")
+        .select("alert_phone")
+        .maybeSingle<{ alert_phone: string | null }>();
       const to = waPhone(settings?.alert_phone ?? null);
       if (!to) return { skip: "Falta el WhatsApp para avisos" };
       return {
         to,
         template: "alerta_opinion",
-        params: [session.clients.full_name, String(session.survey_score ?? "?"), session.survey_comment?.slice(0, 500) || "(sin comentario)"],
+        params: [
+          session.clients.full_name,
+          String(session.survey_score ?? "?"),
+          session.survey_comment?.slice(0, 500) || "(sin comentario)",
+        ],
         label: "Aviso de opinión baja",
       };
     }
 
-    const reason = unreachable(session.clients) ?? (session.survey_answered_at ? "Ya respondió la encuesta" : null);
+    const reason =
+      unreachable(session.clients) ??
+      (session.survey_answered_at ? "Ya respondió la encuesta" : null);
     if (reason) return { skip: reason };
-    return { to: session.clients.phone_wa!, template: "encuesta_sesion", params: [firstName(session.clients.full_name), surveyUrl(session.survey_token)], label: "Encuesta de la sesión" };
+    return {
+      to: session.clients.phone_wa!,
+      template: "encuesta_sesion",
+      params: [firstName(session.clients.full_name), surveyUrl(session.survey_token)],
+      label: "Encuesta de la sesión",
+    };
   }
 
   const { data: inquiry } = await supabase
@@ -78,8 +117,18 @@ async function plan(supabase: SupabaseClient, item: OutboxItem): Promise<Plan> {
   if (count) return { skip: "Pidió no recibir mensajes" };
 
   return item.kind === "curso" && inquiry.course_label
-    ? { to: inquiry.phone_wa, template: "info_curso", params: [firstName(inquiry.full_name), inquiry.course_label], label: `Acuse de consulta: ${inquiry.course_label}` }
-    : { to: inquiry.phone_wa, template: "acuse_consulta", params: [firstName(inquiry.full_name)], label: "Acuse de consulta" };
+    ? {
+        to: inquiry.phone_wa,
+        template: "info_curso",
+        params: [firstName(inquiry.full_name), inquiry.course_label],
+        label: `Acuse de consulta: ${inquiry.course_label}`,
+      }
+    : {
+        to: inquiry.phone_wa,
+        template: "acuse_consulta",
+        params: [firstName(inquiry.full_name)],
+        label: "Acuse de consulta",
+      };
 }
 
 export async function processOutbox(supabase: SupabaseClient) {
@@ -88,10 +137,15 @@ export async function processOutbox(supabase: SupabaseClient) {
 
   const result = { sent: 0, skipped: 0, failed: 0, retry: 0 };
   for (const item of (items ?? []) as OutboxItem[]) {
-    const next = await plan(supabase, item).catch((planError: unknown) => ({ skip: `Error: ${String(planError)}` }));
+    const next = await plan(supabase, item).catch((planError: unknown) => ({
+      skip: `Error: ${String(planError)}`,
+    }));
 
     if ("skip" in next) {
-      await supabase.from("whatsapp_outbox").update({ status: "skipped", last_error: next.skip }).eq("id", item.id);
+      await supabase
+        .from("whatsapp_outbox")
+        .update({ status: "skipped", last_error: next.skip })
+        .eq("id", item.id);
       result.skipped++;
       continue;
     }
@@ -99,9 +153,17 @@ export async function processOutbox(supabase: SupabaseClient) {
     try {
       const waId = await sendTemplate(next.to, next.template, next.params);
       await supabase.from("whatsapp_messages").insert({
-        direction: "out", phone_wa: next.to, outbox_id: item.id, wa_message_id: waId, template: next.template, body: next.label,
+        direction: "out",
+        phone_wa: next.to,
+        outbox_id: item.id,
+        wa_message_id: waId,
+        template: next.template,
+        body: next.label,
       });
-      await supabase.from("whatsapp_outbox").update({ status: "sent", last_error: null }).eq("id", item.id);
+      await supabase
+        .from("whatsapp_outbox")
+        .update({ status: "sent", last_error: null })
+        .eq("id", item.id);
       result.sent++;
     } catch (sendError) {
       const message = sendError instanceof Error ? sendError.message : String(sendError);

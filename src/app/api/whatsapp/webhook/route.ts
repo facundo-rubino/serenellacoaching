@@ -15,7 +15,13 @@ export function GET(request: Request) {
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
-  if (!verifySignature(rawBody, request.headers.get("x-hub-signature-256"), process.env.WHATSAPP_APP_SECRET?.trim())) {
+  if (
+    !verifySignature(
+      rawBody,
+      request.headers.get("x-hub-signature-256"),
+      process.env.WHATSAPP_APP_SECRET?.trim(),
+    )
+  ) {
     return new Response("Invalid signature", { status: 401 });
   }
 
@@ -26,16 +32,32 @@ export async function POST(request: Request) {
 
   for (const message of messages) {
     // Duplicate deliveries from Meta are ignored by the unique wa_message_id.
-    const { error } = await supabase.from("whatsapp_messages").upsert(
-      { direction: "in", phone_wa: message.from, wa_message_id: message.id, body: message.text, status: "received" },
-      { onConflict: "wa_message_id", ignoreDuplicates: true },
-    );
+    const { error } = await supabase
+      .from("whatsapp_messages")
+      .upsert(
+        {
+          direction: "in",
+          phone_wa: message.from,
+          wa_message_id: message.id,
+          body: message.text,
+          status: "received",
+        },
+        { onConflict: "wa_message_id", ignoreDuplicates: true },
+      );
     if (error) return new Response("Database error", { status: 500 }); // Meta retries
 
-    const { data: client } = await supabase.from("clients").select("id").eq("phone_wa", message.from).limit(1).maybeSingle();
+    const { data: client } = await supabase
+      .from("clients")
+      .select("id")
+      .eq("phone_wa", message.from)
+      .limit(1)
+      .maybeSingle();
     if (client) {
       if (isOptOut(message.text)) {
-        await supabase.from("clients").update({ whatsapp_opt_out: true }).eq("phone_wa", message.from);
+        await supabase
+          .from("clients")
+          .update({ whatsapp_opt_out: true })
+          .eq("phone_wa", message.from);
       }
       continue;
     }
