@@ -127,6 +127,12 @@ export const referralSources = [
   { value: "otro", label: "Otro" },
 ] as const;
 
+// Países más frecuentes primero; el resto se puede escribir con el código de 2 letras al importar.
+export const countryOptions = [
+  "UY", "AR", "MX", "ES", "US", "CO", "CL", "PE", "EC", "BR", "PY", "BO", "VE", "CR", "DO", "PR", "PA",
+  "GT", "CA", "IT", "DE", "FR", "GB", "CH", "BE", "PT", "SE", "FI", "SI", "LU", "AU",
+] as const;
+
 export type ClientRow = {
   id: string;
   full_name: string;

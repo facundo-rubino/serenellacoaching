@@ -1,14 +1,20 @@
 import { AdminSubmitButton } from "../../AdminActionForm";
-import { referralSources, type ClientRow } from "@/lib/admin/types";
+import { countryName } from "@/lib/admin/clients";
+import { countryOptions, referralSources, type ClientRow } from "@/lib/admin/types";
 
 type ClientFormProps = {
   client?: ClientRow;
   cities: string[];
   areas: string[];
   people: { id: string; full_name: string }[];
+  tags?: string[];
 };
 
-export function ClientFields({ client, cities, areas, people }: ClientFormProps) {
+const checkboxLabel = { display: "flex", alignItems: "center", gap: 10 } as const;
+const checkbox = { width: "auto", minHeight: 0 } as const;
+
+export function ClientFields({ client, cities, areas, people, tags = [] }: ClientFormProps) {
+  const countries = [...new Set([...(client?.country ? [client.country] : []), ...countryOptions])];
   return (
     <>
       {client ? <input type="hidden" name="id" value={client.id} /> : null}
@@ -44,6 +50,17 @@ export function ClientFields({ client, cities, areas, people }: ClientFormProps)
             <input name="email" type="email" defaultValue={client?.email ?? ""} />
           </label>
           <label>
+            País
+            <select name="country" defaultValue={client?.country ?? (client ? "" : "UY")}>
+              <option value="">Sin dato</option>
+              {countries.map((code) => <option key={code} value={code}>{countryName(code)}</option>)}
+            </select>
+          </label>
+          <label>
+            Provincia o estado
+            <input name="region" defaultValue={client?.region ?? ""} />
+          </label>
+          <label>
             Barrio o zona
             <input name="area" list="client-areas" defaultValue={client?.area ?? ""} />
             <datalist id="client-areas">
@@ -68,6 +85,11 @@ export function ClientFields({ client, cities, areas, people }: ClientFormProps)
             <input name="first_visit_date" type="date" defaultValue={client?.first_visit_date ?? ""} />
           </label>
           <label>
+            Etiquetas (separadas por coma)
+            <input name="tags" defaultValue={client?.tags?.join(", ") ?? ""} placeholder="Ej.: Reiki, presencial" />
+            {tags.length > 0 ? <small>Ya usás: {tags.slice(0, 12).join(", ")}</small> : null}
+          </label>
+          <label>
             Notas
             <textarea name="notes" rows={4} defaultValue={client?.notes ?? ""} />
           </label>
@@ -90,6 +112,15 @@ export function ClientFields({ client, cities, areas, people }: ClientFormProps)
           style={{ width: "auto", minHeight: 0 }}
         />
         El cliente aceptó que guarde sus datos
+      </label>
+      <label style={checkboxLabel}>
+        <input
+          name="marketing_consent"
+          type="checkbox"
+          defaultChecked={Boolean(client?.marketing_consent_at && !client.marketing_opt_out_at)}
+          style={checkbox}
+        />
+        Acepta recibir novedades (cursos, promociones)
       </label>
     </>
   );

@@ -488,7 +488,25 @@ function clientPayload(formData: FormData) {
     first_visit_date: optionalDateSchema.parse(nullableFormString(formData, "first_visit_date")),
     notes: nullableFormString(formData, "notes"),
     whatsapp_opt_out: formData.get("whatsapp_opt_out") === "on",
+    country: z.string().regex(/^[A-Z]{2}$/).nullable().parse(nullableFormString(formData, "country")),
+    region: nullableFormString(formData, "region"),
+    tags: parseTags(formString(formData, "tags")),
   };
+}
+
+function parseTags(value: string) {
+  return [...new Set(value.split(/[,;]/).map((tag) => tag.trim().slice(0, 40)).filter(Boolean))].slice(0, 30);
+}
+
+// Aceptar guarda la fecha (la primera vez); destildar registra la baja, sin borrar el historial.
+function marketingFields(formData: FormData, current?: { marketing_consent_at: string | null; marketing_opt_out_at: string | null }) {
+  const now = new Date().toISOString();
+  const accepted = formData.get("marketing_consent") === "on";
+  const wasAccepted = Boolean(current?.marketing_consent_at && !current.marketing_opt_out_at);
+  if (accepted) {
+    return { marketing_consent_at: wasAccepted ? current!.marketing_consent_at : now, marketing_opt_out_at: null };
+  }
+  return { marketing_opt_out_at: wasAccepted ? now : (current?.marketing_opt_out_at ?? null) };
 }
 
 export async function createClientAction(formData: FormData) {
@@ -496,7 +514,7 @@ export async function createClientAction(formData: FormData) {
   const consent = formData.get("consent") === "on";
   const { data, error } = await supabase
     .from("clients")
-    .insert({ ...clientPayload(formData), consent_at: consent ? new Date().toISOString() : null })
+    .insert({ ...clientPayload(formData), ...marketingFields(formData), consent_at: consent ? new Date().toISOString() : null })
     .select("id")
     .single<{ id: string }>();
   if (error) throw error;
@@ -510,15 +528,15 @@ export async function updateClientAction(formData: FormData) {
   const consent = formData.get("consent") === "on";
   const { data: current, error: readError } = await supabase
     .from("clients")
-    .select("consent_at")
+    .select("consent_at, marketing_consent_at, marketing_opt_out_at")
     .eq("id", id)
-    .single<{ consent_at: string | null }>();
+    .single<{ consent_at: string | null; marketing_consent_at: string | null; marketing_opt_out_at: string | null }>();
   if (readError) throw readError;
 
   const consentAt = consent ? (current.consent_at ?? new Date().toISOString()) : null;
   const { error } = await supabase
     .from("clients")
-    .update({ ...clientPayload(formData), consent_at: consentAt })
+    .update({ ...clientPayload(formData), ...marketingFields(formData, current), consent_at: consentAt })
     .eq("id", id);
   if (error) throw error;
   revalidatePath("/admin/clientes");
@@ -573,6 +591,35 @@ export async function createSessionAction(formData: FormData) {
     .from("client_sessions")
     .insert({ client_id: clientId, therapy_id: therapyId, therapy_label: therapyLabel, ...sessionPayload(formData) });
   if (error) throw error;
+  revalidatePath("/admin/clientes", "layout");
+}
+
+export async function markPurchaseSessionDoneAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const { data: purchase, error: readError } = await supabase
+    .from("client_purchases")
+    .select("client_id, product_label, session_id")
+    .eq("id", id)
+    .single<{ client_id: string; product_label: string; session_id: string | null }>();
+  if (readError) throw readError;
+  if (purchase.session_id) return;
+
+  const sessionId = randomUUID();
+  const { error } = await supabase.from("client_sessions").insert({
+    id: sessionId,
+    client_id: purchase.client_id,
+    therapy_label: purchase.product_label,
+    session_date: new Date().toISOString().slice(0, 10),
+    modality: "online",
+    paid: true,
+  });
+  if (error) throw error;
+  const { error: linkError } = await supabase.from("client_purchases").update({ session_id: sessionId }).eq("id", id);
+  if (linkError) {
+    await supabase.from("client_sessions").delete().eq("id", sessionId);
+    throw linkError;
+  }
   revalidatePath("/admin/clientes", "layout");
 }
 
