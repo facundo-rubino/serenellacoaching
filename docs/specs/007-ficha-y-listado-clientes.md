@@ -87,9 +87,19 @@ Vista `client_summary` (ya existe) se extiende con: `purchases_count`, `total_us
 5. Notas privadas.
 6. "Acepta recibir novedades" (sí/no + fecha).
 
-## Importación
+## Importación (la hace Serenella, desde el admin)
 
-Extiende la spec 004: `scripts/import-hotmart.mjs --dry-run <xlsx>`; busca cliente por email (lower), crea o completa sin pisar datos, inserta compra con `unique(source, external_id)`; `referral_source='hotmart'`; país texto → ISO-2. Etiqueta automática con el producto.
+Reemplaza la idea de script de la spec 004. Pantalla "Subir clientes desde un archivo":
+
+1. Sube `.xlsx` o `.csv` (se lee en el navegador con SheetJS; el archivo no se guarda).
+2. Se detecta el formato por los encabezados:
+   - **Hotmart** → mapeo fijo (crea cliente + compra).
+   - **Plantilla de Serenella** (descargable desde la misma pantalla): `nombre, telefono, email, pais, ciudad, como_me_conocio, primera_visita, etiquetas, notas` → para cargar de una sola vez a los presenciales.
+   - Otro → error claro: "Este archivo no lo reconozco, usá la plantilla".
+3. Vista previa en palabras simples: "Se van a agregar 120 clientes nuevos, se completan 3 que ya tenías, 2 filas tienen problemas (ver)".
+4. Confirmar → server action con `zod`, por lotes; cliente se busca por email y luego teléfono, no pisa datos existentes; compras idempotentes por `unique(source, external_id)`. Se etiqueta con el nombre del producto.
+
+A futuro (fuera de alcance): webhook de Hotmart para que cada venta entre sola, sin archivo.
 
 ## Privacidad / marketing
 
@@ -108,9 +118,9 @@ Envío de campañas/newsletter, integración automática con la API/webhook de H
 - La ficha muestra compras y sesiones juntas y permite marcar una sesión como hecha.
 - Exportar un grupo nunca incluye clientes sin consentimiento de marketing.
 
-## Preguntas abiertas para Serenella
+## Respuestas de Serenella
 
-1. ¿La "Cirugía astral" ya la hizo con los 152 o hay pendientes?
-2. ¿Tiene otros productos en Hotmart además de este?
-3. ¿Sus clientes presenciales están en otro lado (cuaderno, WhatsApp)?
-4. ¿Qué etiquetas usaría ella para agruparlos?
+1. Las sesiones de Hotmart ya están hechas → importar con sesión realizada (crear `client_sessions` online con fecha de compra y vincular `session_id`).
+2. Venderá cursos a futuro → `client_purchases.product_label` + etiqueta por producto cubren cursos sin cambios.
+3. Los presenciales los carga a mano → plantilla descargable + importador (no uno por uno).
+4. Etiquetas: pendiente de definir con ella. No usar etiquetas de salud ("ansiedad", "duelo"): son datos sensibles; van en notas.
