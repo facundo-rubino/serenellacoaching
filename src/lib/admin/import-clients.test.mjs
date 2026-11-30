@@ -88,3 +88,16 @@ test("fillPatch no pisa datos y suma etiquetas", async () => {
   assert.equal(clientKey({ email: "A@B.com" }), "e:a@b.com");
   assert.equal(clientKey({ email: null, phone: "099123456" }), "t:59899123456");
 });
+
+test("CSV, plantilla y compactar columnas de Hotmart", async () => {
+  const { parseCsv, templateCsv, compactRows } = await import("./import-clients.ts");
+  assert.deepEqual(parseCsv('﻿a;b\r\n"x;1";"di ""hola"""\n'), [["a", "b"], ["x;1", 'di "hola"']]);
+  assert.deepEqual(parseCsv("a,b\n1,2"), [["a", "b"], ["1", "2"]]);
+  const t = parseImport(parseCsv(templateCsv()));
+  assert.equal(t.format, "plantilla");
+  assert.equal(t.clients.length, 1);
+  const rows = [[...hotmartHeaders, "Basura"], [...sale("HP9", "z@z.com"), "x"]];
+  const compact = compactRows(rows);
+  assert.equal(compact[0].includes("Basura"), false);
+  assert.deepEqual(parseImport(compact).clients, parseImport(rows).clients);
+});

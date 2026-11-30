@@ -32,6 +32,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <Link className={styles.secondaryButton} href="/admin/clientes/sesion">Registrar sesión</Link>
           <Link className={styles.secondaryButton} href="/admin/clientes/recontactar">Para volver a contactar</Link>
+          <Link className={styles.secondaryButton} href="/admin/clientes/importar">Subir desde un archivo</Link>
           <Link className={styles.secondaryButton} href="/admin/clientes/nuevo">+ Nuevo cliente</Link>
         </div>
       </header>

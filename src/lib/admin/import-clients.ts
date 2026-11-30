@@ -55,6 +55,10 @@ export const templateHeaders = [
 ] as const;
 
 const hotmartRequired = ["Transacción", "Nombre del Producto", "Fecha de venta", "Nombre", "Email"];
+const hotmartUsed = new Set([
+  ...hotmartRequired, "Estatus", "Teléfono", "País", "Comunidad Autónoma/Departamento/Estado/Provincia/Región", "Ciudad",
+  "Origen", "Moneda de compra", "Facturación bruta", "Precio Total", "Forma de pago", "Número de la Cuota", "Cupón",
+]);
 
 const referralLabels: Record<string, string> = {
   recomendacion: "recomendacion",
@@ -336,4 +340,43 @@ export function clientKey(c: { email: string | null; phone?: string | null; phon
   if (c.email) return `e:${c.email.toLowerCase()}`;
   const phone = c.phone_wa ?? waPhone(c.phone ?? null);
   return phone ? `t:${phone}` : null;
+}
+
+// Para no mandar al servidor las ~60 columnas de Hotmart (límite de 1 MB): deja solo las que se usan.
+export function compactRows(rows: unknown[][]): unknown[][] {
+  const [headers = []] = rows;
+  if (detectFormat(headers) !== "hotmart") return rows;
+  const keep = headers.flatMap((h, i) => (hotmartUsed.has(text(h) ?? "") ? [i] : []));
+  return rows.map((r) => keep.map((i) => r[i] ?? null));
+}
+
+// CSV simple: detecta ";" o ",", respeta comillas y saca el BOM de Excel.
+export function parseCsv(input: string): string[][] {
+  const src = input.replace(/^\uFEFF/, "");
+  const firstLine = src.split(/\r?\n/, 1)[0] ?? "";
+  const sep = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ";" : ",";
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === sep) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+export function templateCsv() {
+  const example = ["Ana Pérez", "099 123 456", "ana@ejemplo.com", "Uruguay", "Montevideo", "Instagram", "15/03/2025", "Reiki, presencial", ""];
+  return "\uFEFF" + [templateHeaders, example].map((r) => r.join(";")).join("\r\n") + "\r\n";
 }
