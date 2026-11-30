@@ -4,6 +4,9 @@ import type { ClientRow, ClientSessionRow, ClientSummaryRow, InquiryRow, Whatsap
 export type ClientFilters = {
   q?: string;
   city?: string;
+  country?: string;
+  source?: string;
+  tag?: string;
   archived?: boolean;
 };
 
@@ -15,10 +18,19 @@ export async function listClients(supabase: SupabaseClient, filters: ClientFilte
   if (filters.city) {
     query = query.eq("city", filters.city);
   }
+  if (filters.country) {
+    query = query.eq("country", filters.country);
+  }
+  if (filters.source) {
+    query = query.eq("referral_source", filters.source);
+  }
+  if (filters.tag) {
+    query = query.contains("tags", [filters.tag]);
+  }
 
   const term = filters.q?.trim().replace(/[%,()*]/g, " ").trim();
   if (term) {
-    query = query.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%`);
+    query = query.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%,email.ilike.%${term}%`);
   }
 
   const { data, error } = await query.returns<ClientRow[]>();
@@ -33,13 +45,16 @@ export async function getClient(supabase: SupabaseClient, id: string) {
 }
 
 export async function listClientPlaces(supabase: SupabaseClient) {
-  const { data, error } = await supabase.from("clients").select("city,area");
+  const { data, error } = await supabase.from("clients").select("city,area,country,tags");
   if (error) throw error;
+  const rows = (data ?? []) as Pick<ClientRow, "city" | "area" | "country" | "tags">[];
   const unique = (values: (string | null)[]) =>
     [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "es"));
   return {
-    cities: unique((data ?? []).map((row) => row.city)),
-    areas: unique((data ?? []).map((row) => row.area)),
+    cities: unique(rows.map((row) => row.city)),
+    areas: unique(rows.map((row) => row.area)),
+    countries: unique(rows.map((row) => row.country)).sort((a, b) => countryName(a).localeCompare(countryName(b), "es")),
+    tags: unique(rows.flatMap((row) => row.tags ?? [])),
   };
 }
 
@@ -88,7 +103,7 @@ export async function listClientSessions(supabase: SupabaseClient, clientId: str
 export async function listClientSummaries(supabase: SupabaseClient) {
   const { data, error } = await supabase
     .from("client_summary")
-    .select("client_id,first_visit,last_visit,sessions_count,days_since_last")
+    .select("client_id,first_visit,last_visit,sessions_count,days_since_last,purchases_count,total_usd,last_purchase,pending_sessions")
     .returns<ClientSummaryRow[]>();
   if (error) throw error;
   return new Map((data ?? []).map((row) => [row.client_id, row]));
@@ -126,4 +141,23 @@ export async function getWhatsappSettings(supabase: SupabaseClient) {
     .maybeSingle<WhatsappSettingsRow>();
   if (error) throw error;
   return data;
+}
+
+const regionNames = new Intl.DisplayNames(["es"], { type: "region" });
+
+export function countryName(code: string | null) {
+  if (!code) return "";
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+// Días desde la última sesión o compra (lo más reciente).
+export function daysSinceActivity(summary: Pick<ClientSummaryRow, "days_since_last" | "last_purchase"> | undefined, now = Date.now()) {
+  if (!summary) return null;
+  const purchaseDays = summary.last_purchase ? Math.floor((now - Date.parse(summary.last_purchase)) / 86400000) : null;
+  const days = [summary.days_since_last, purchaseDays].filter((d): d is number => d !== null);
+  return days.length ? Math.min(...days) : null;
 }
