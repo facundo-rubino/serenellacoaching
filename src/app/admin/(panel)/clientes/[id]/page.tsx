@@ -7,11 +7,12 @@ import {
   createSessionAction,
   deleteSessionAction,
   emailClientLinkAction,
+  markPurchaseSessionDoneAction,
   setClientArchivedAction,
   updateClientAction,
 } from "@/lib/admin/actions";
 import { intakeMessage, surveyMessage } from "@/lib/admin/messages";
-import { getClient, listClientNames, listClientPlaces, listClientSessions, listClientSummaries, listTherapies, listWhatsappMessages, whatsappUrl } from "@/lib/admin/clients";
+import { countryName, getClient, listClientPurchases, listClientNames, listClientPlaces, listClientSessions, listClientSummaries, listTherapies, listWhatsappMessages, whatsappUrl } from "@/lib/admin/clients";
 import { formatSince, summarizeSessions } from "@/lib/admin/session-summary";
 import { ClientFields, ClientSubmit } from "../ClientForm";
 import { SessionFields } from "../SessionFields";
@@ -39,13 +40,15 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const client = await getClient(supabase, id);
   if (!client) notFound();
 
-  const [places, people, therapies, sessions, whatsappMessages] = await Promise.all([
+  const [places, people, therapies, sessions, whatsappMessages, purchases] = await Promise.all([
     listClientPlaces(supabase),
     listClientNames(supabase),
     listTherapies(supabase),
     listClientSessions(supabase, id),
     listWhatsappMessages(supabase, client.phone_wa),
+    listClientPurchases(supabase, id),
   ]);
+  const totalUsd = purchases.reduce((sum, p) => sum + (p.amount_usd ?? 0), 0);
   const summary = summarizeSessions(sessions, client.first_visit_date);
   const daysSince = (await listClientSummaries(supabase)).get(id)?.days_since_last ?? null;
   const sinceLabel = summary.firstVisit
@@ -65,7 +68,18 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           <p>
             <Link href="/admin/clientes">← Volver a clientes</Link>
             {archived ? " · Archivado" : ""}
+            {client.country ? ` · ${countryName(client.country)}` : ""}
+            {client.marketing_consent_at && !client.marketing_opt_out_at ? " · Acepta novedades" : ""}
           </p>
+          {client.tags.length > 0 ? (
+            <p style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {client.tags.map((tag) => (
+                <Link key={tag} className={styles.statusBadge} href={`/admin/clientes?etiqueta=${encodeURIComponent(tag)}`}>
+                  {tag}
+                </Link>
+              ))}
+            </p>
+          ) : null}
         </div>
         {whatsapp ? (
           <a
@@ -128,9 +142,37 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         action={updateClientAction}
         successMessage="Cliente guardado."
       >
-        <ClientFields client={client} cities={places.cities} areas={places.areas} people={people} />
+        <ClientFields client={client} cities={places.cities} areas={places.areas} people={people} tags={places.tags} />
         <ClientSubmit label="Guardar cambios" />
       </AdminActionForm>
+
+      {purchases.length > 0 ? (
+        <article className={styles.panel}>
+          <h2>Compras</h2>
+          <p>
+            {purchases.length} {purchases.length === 1 ? "compra" : "compras"}
+            {totalUsd > 0 ? ` · USD ${totalUsd.toLocaleString("es-UY", { maximumFractionDigits: 2 })} en total` : ""}
+            {client.acquisition_campaign ? ` · llegó por el anuncio “${client.acquisition_campaign}”` : ""}
+          </p>
+          {purchases.map((purchase) => (
+            <div key={purchase.id} className={styles.editorItem} style={{ display: "grid", gap: 8, padding: 14 }}>
+              <span>
+                {new Date(purchase.purchased_at).toLocaleDateString("es-AR")} · {purchase.product_label}
+                {purchase.amount_usd !== null ? ` · USD ${purchase.amount_usd}` : ""}
+                {purchase.source === "hotmart" ? " · Hotmart" : ""}
+              </span>
+              {purchase.session_id ? (
+                <small>Sesión hecha ✓</small>
+              ) : (
+                <AdminActionForm action={markPurchaseSessionDoneAction} successMessage="Sesión registrada.">
+                  <input type="hidden" name="id" value={purchase.id} />
+                  <ClientSubmit label="Marcar sesión hecha" />
+                </AdminActionForm>
+              )}
+            </div>
+          ))}
+        </article>
+      ) : null}
 
       <article className={styles.panel}>
         <h2>Sesiones</h2>

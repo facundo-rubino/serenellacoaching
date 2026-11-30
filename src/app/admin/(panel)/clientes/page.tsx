@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
-import { countryName, daysSinceActivity, listClientPlaces, listClientSummaries, listClients } from "@/lib/admin/clients";
+import { countryName, daysSinceActivity, marketingEmails, listClientPlaces, listClientSummaries, listClients } from "@/lib/admin/clients";
 import { referralSources } from "@/lib/admin/types";
+import { CopyEmails } from "./CopyEmails";
 import { formatSince } from "@/lib/admin/session-summary";
 import styles from "../../admin.module.scss";
 
@@ -115,6 +116,8 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
         <button className={styles.secondaryButton} type="submit">Buscar</button>
         {(q || moreFilters) && <Link href="/admin/clientes">Limpiar</Link>}
       </form>
+
+      {moreFilters && !archived ? <CopyEmails emails={marketingEmails(clients)} total={clients.length} /> : null}
 
       {clients.length === 0 ? (
         <p>No hay clientes para mostrar.</p>

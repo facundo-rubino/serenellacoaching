@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ClientRow, ClientSessionRow, ClientSummaryRow, InquiryRow, WhatsappMessageRow, WhatsappSettingsRow } from "./types";
+import type { ClientPurchaseRow, ClientRow, ClientSessionRow, ClientSummaryRow, InquiryRow, WhatsappMessageRow, WhatsappSettingsRow } from "./types";
 
 export type ClientFilters = {
   q?: string;
@@ -87,6 +87,22 @@ export async function listTherapies(supabase: SupabaseClient) {
     .order("sort_order");
   if (error) throw error;
   return (data ?? []) as { id: string; title: string }[];
+}
+
+export async function listClientPurchases(supabase: SupabaseClient, clientId: string) {
+  const { data, error } = await supabase
+    .from("client_purchases")
+    .select("id,client_id,source,external_id,product_label,purchased_at,amount_usd,paid_currency,paid_amount,payment_method,installments,coupon,campaign,session_id,created_at")
+    .eq("client_id", clientId)
+    .order("purchased_at", { ascending: false })
+    .returns<ClientPurchaseRow[]>();
+  if (error) throw error;
+  return data ?? [];
+}
+
+// Emails de quienes aceptaron recibir novedades (y no se dieron de baja).
+export function marketingEmails(clients: Pick<ClientRow, "email" | "marketing_consent_at" | "marketing_opt_out_at">[]) {
+  return [...new Set(clients.filter((c) => c.email && c.marketing_consent_at && !c.marketing_opt_out_at).map((c) => c.email!.toLowerCase()))];
 }
 
 export async function listClientSessions(supabase: SupabaseClient, clientId: string) {
