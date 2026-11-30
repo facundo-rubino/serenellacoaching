@@ -122,6 +122,8 @@ export const referralSources = [
   { value: "facebook", label: "Facebook" },
   { value: "google", label: "Google" },
   { value: "sitio_web", label: "Sitio web" },
+  { value: "hotmart", label: "Hotmart" },
+  { value: "anuncio", label: "Anuncio" },
   { value: "otro", label: "Otro" },
 ] as const;
 
@@ -144,6 +146,11 @@ export type ClientRow = {
   intake_completed_at: string | null;
   whatsapp_opt_out: boolean;
   phone_wa: string | null;
+  region: string | null;
+  acquisition_campaign: string | null;
+  marketing_consent_at: string | null;
+  marketing_opt_out_at: string | null;
+  tags: string[];
   created_at: string;
   updated_at: string;
 };
@@ -201,4 +208,26 @@ export type ClientSummaryRow = {
   last_visit: string | null;
   sessions_count: number;
   days_since_last: number | null;
+  purchases_count: number;
+  total_usd: number;
+  last_purchase: string | null;
+  pending_sessions: number;
+};
+
+export type ClientPurchaseRow = {
+  id: string;
+  client_id: string;
+  source: "hotmart" | "directo";
+  external_id: string | null;
+  product_label: string;
+  purchased_at: string;
+  amount_usd: number | null;
+  paid_currency: string | null;
+  paid_amount: number | null;
+  payment_method: string | null;
+  installments: number | null;
+  coupon: string | null;
+  campaign: string | null;
+  session_id: string | null;
+  created_at: string;
 };
