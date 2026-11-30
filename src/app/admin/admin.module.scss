@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as *;
+@use "../../styles/admin-tokens" as *;
 
 .dashboardShell,
 .adminPage,
@@ -23,16 +24,16 @@
   overflow-y: auto;
   background: $color-ink;
   color: $color-surface;
-  padding: 22px 16px 18px;
+  padding: $space-6 $space-4 $space-5;
 }
 
 .sidebarBrand {
   display: flex;
   min-height: 58px;
   align-items: center;
-  gap: 12px;
+  gap: $space-3;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0 8px 18px;
+  padding: 0 $space-2 $space-5;
 
   > span {
     display: grid;
@@ -40,11 +41,11 @@
     height: 40px;
     flex: 0 0 40px;
     place-items: center;
-    border-radius: 12px;
+    border-radius: $radius-4;
     background: $color-accent;
     color: $color-surface;
     font-family: var(--font-poppins), sans-serif;
-    font-size: 1.25rem;
+    font-size: $fs-xl;
     font-weight: 700;
   }
 
@@ -55,13 +56,13 @@
 
   strong {
     font-family: var(--font-poppins), sans-serif;
-    font-size: 1rem;
+    font-size: $fs-base;
     line-height: 1.2;
   }
 
   small {
     color: rgba(255, 255, 255, 0.55);
-    font-size: 0.75rem;
+    font-size: $fs-xs;
   }
 
   button {
@@ -72,7 +73,7 @@
     border: 0;
     background: transparent;
     color: $color-surface;
-    font-size: 1.9rem;
+    font-size: $fs-2xl;
     line-height: 1;
   }
 }
@@ -80,13 +81,13 @@
 .sidebarNav {
   display: grid;
   align-content: start;
-  gap: 4px;
-  padding-block: 24px;
+  gap: $space-1;
+  padding-block: $space-6;
 
   > p {
-    margin: 0 10px 9px;
+    margin: 0 $space-3 $space-2;
     color: rgba(255, 255, 255, 0.42);
-    font-size: 0.69rem;
+    font-size: $fs-xs;
     font-weight: 800;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -96,12 +97,12 @@
     display: flex;
     min-height: 46px;
     align-items: center;
-    gap: 12px;
-    border-radius: 8px;
+    gap: $space-3;
+    border-radius: $radius-3;
     color: rgba(255, 255, 255, 0.68);
-    font-size: 0.88rem;
+    font-size: $fs-sm;
     font-weight: 700;
-    padding: 10px 12px;
+    padding: $space-3 $space-3;
     transition:
       background-color 0.2s ease,
       color 0.2s ease;
@@ -135,9 +136,9 @@
 
 .sidebarFooter {
   display: grid;
-  gap: 10px;
+  gap: $space-3;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 18px 8px 0;
+  padding: $space-5 $space-2 0;
 
   > a,
   > form button {
@@ -147,12 +148,12 @@
     align-items: center;
     justify-content: center;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 7px;
+    border-radius: $radius-2;
     background: transparent;
     color: rgba(255, 255, 255, 0.72);
-    font-size: 0.82rem;
+    font-size: $fs-sm;
     font-weight: 700;
-    padding: 8px 10px;
+    padding: $space-2 $space-3;
 
     &:hover {
       border-color: rgba(255, 255, 255, 0.28);
@@ -165,8 +166,8 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
+  gap: $space-3;
+  margin-bottom: $space-1;
 
   > span {
     display: grid;
@@ -174,7 +175,7 @@
     height: 36px;
     flex: 0 0 36px;
     place-items: center;
-    border-radius: 999px;
+    border-radius: $radius-pill;
     background: rgba(255, 255, 255, 0.12);
     font-weight: 800;
   }
@@ -192,12 +193,12 @@
   }
 
   strong {
-    font-size: 0.82rem;
+    font-size: $fs-sm;
   }
 
   small {
     color: rgba(255, 255, 255, 0.5);
-    font-size: 0.7rem;
+    font-size: $fs-xs;
   }
 }
 
@@ -216,9 +217,9 @@
 .adminPage {
   display: grid;
   width: min(100%, 1440px);
-  gap: 24px;
+  gap: $space-6;
   margin-inline: auto;
-  padding: 32px;
+  padding: $space-8;
 }
 
 .dashboardOverview,
@@ -228,14 +229,14 @@
 
 .dashboardOverview {
   display: grid;
-  gap: 18px;
+  gap: $space-5;
 }
 
 .adminHeader,
 .panel,
 .metrics article {
   border: 1px solid $color-border;
-  border-radius: 10px;
+  border-radius: $radius-3;
   background: $color-surface;
   box-shadow: 0 8px 28px rgba(30, 54, 86, 0.07);
 }
@@ -244,11 +245,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 28px 30px;
+  gap: $space-6;
+  padding: 28px $space-8;
 
   h1 {
-    margin: 3px 0 8px;
+    margin: 3px 0 $space-2;
     font-size: clamp(1.8rem, 3vw, 2.5rem);
   }
 
@@ -261,7 +262,7 @@
 .kicker {
   margin: 0;
   color: $color-accent;
-  font-size: 0.75rem;
+  font-size: $fs-xs;
   font-weight: 800;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -272,50 +273,50 @@
   min-height: 36px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  border-radius: 999px;
-  background: #effaf4;
-  color: #27734b;
-  font-size: 0.78rem;
+  gap: $space-2;
+  border-radius: $radius-pill;
+  background: $color-success-soft;
+  color: $color-success-ink;
+  font-size: $fs-xs;
   font-weight: 800;
-  padding: 8px 12px;
+  padding: $space-2 $space-3;
 
   i {
     width: 8px;
     height: 8px;
-    border-radius: 999px;
-    background: #35a66f;
+    border-radius: $radius-pill;
+    background: $color-success;
   }
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: $space-4;
 
   article {
     display: grid;
     min-height: 132px;
     align-content: center;
-    gap: 5px;
-    padding: 20px;
+    gap: $space-1;
+    padding: $space-5;
   }
 
   strong {
     color: $color-accent;
-    font-size: 2rem;
+    font-size: $fs-2xl;
     line-height: 1;
   }
 
   span {
     color: $color-ink;
-    font-size: 0.92rem;
+    font-size: $fs-md;
     font-weight: 800;
   }
 
   small {
     color: $color-muted;
-    font-size: 0.75rem;
+    font-size: $fs-xs;
   }
 }
 
@@ -328,8 +329,8 @@
     cursor: pointer;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
-    padding: 18px 24px;
+    gap: $space-5;
+    padding: $space-5 $space-6;
     list-style: none;
 
     &::-webkit-details-marker {
@@ -344,22 +345,22 @@
     strong {
       color: $color-ink;
       font-family: var(--font-roboto), sans-serif;
-      font-size: 1.05rem;
+      font-size: $fs-base;
     }
 
     small {
       color: $color-muted;
-      font-size: 0.78rem;
+      font-size: $fs-xs;
       font-weight: 500;
     }
   }
 
   > *:not(summary) {
-    margin: 0 24px 24px;
+    margin: 0 $space-6 $space-6;
   }
 
   &[open] > summary {
-    border-bottom: 1px solid #edf2f8;
+    border-bottom: 1px solid $color-line;
   }
 
   &[open] .summaryChevron {
@@ -373,10 +374,10 @@
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: $radius-pill;
   background: $color-soft;
   color: $color-muted;
-  font-size: 1.15rem;
+  font-size: $fs-lg;
   transition: transform 0.2s ease;
 }
 
@@ -385,45 +386,45 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: $space-5;
 
   h2 {
-    font-size: 1rem;
+    font-size: $fs-base;
   }
 
   p,
   span {
     color: $color-muted;
-    font-size: 0.8rem;
+    font-size: $fs-sm;
   }
 }
 
 .creationHeader {
-  padding-top: 24px;
+  padding-top: $space-6;
 }
 
 .contentListHeader {
-  border-top: 1px solid #edf2f8;
-  padding-top: 22px;
+  border-top: 1px solid $color-line;
+  padding-top: $space-6;
 }
 
 .authPage {
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: $space-6;
 }
 
 .authCard {
   width: min(100%, 460px);
   border: 1px solid $color-border;
-  border-radius: 10px;
+  border-radius: $radius-3;
   background: $color-surface;
   box-shadow: $shadow-card;
   padding: 28px;
 
   h1 {
-    margin-block: 6px 10px;
-    font-size: 2rem;
+    margin-block: $space-2 $space-3;
+    font-size: $fs-2xl;
   }
 
   p {
@@ -435,14 +436,14 @@
 .editorForm,
 .inlineForm {
   display: grid;
-  gap: 14px;
+  gap: $space-4;
 
   label {
     display: grid;
     min-width: 0;
-    gap: 7px;
-    color: #566376;
-    font-size: 0.78rem;
+    gap: $space-2;
+    color: $color-text-soft;
+    font-size: $fs-xs;
     font-weight: 800;
   }
 
@@ -451,11 +452,11 @@
   select {
     width: 100%;
     min-height: 44px;
-    border: 1px solid #cfdbea;
-    border-radius: 6px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-2;
     background: $color-surface;
     color: $color-ink;
-    padding: 10px 11px;
+    padding: $space-3 $space-3;
     transition:
       border-color 0.2s ease,
       box-shadow 0.2s ease;
@@ -473,7 +474,7 @@
 
   input[type="file"] {
     min-height: 48px;
-    padding: 8px;
+    padding: $space-2;
   }
 
   textarea {
@@ -484,11 +485,11 @@
     width: fit-content;
     min-height: 44px;
     border: 0;
-    border-radius: 6px;
+    border-radius: $radius-2;
     background: $color-accent;
     color: $color-surface;
     font-weight: 800;
-    padding: 10px 18px;
+    padding: $space-3 $space-5;
 
     &:hover:not(:disabled) {
       background: $color-accent-strong;
@@ -502,21 +503,21 @@
 }
 
 .authHint {
-  font-size: 0.85rem;
+  font-size: $fs-sm;
   text-align: center;
 }
 
 .authForm {
-  margin-top: 20px;
+  margin-top: $space-5;
 }
 
 .editorForm {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
-  border: 1px solid #e4ebf4;
-  border-radius: 8px;
-  background: #fcfdff;
-  padding: 18px;
+  border: 1px solid $color-line;
+  border-radius: $radius-3;
+  background: $color-panel;
+  padding: $space-5;
 }
 
 .inlineForm {
@@ -533,14 +534,14 @@
 .rowGroup,
 .blockRow,
 .mediaCard {
-  border: 1px solid #e4ebf4;
-  border-radius: 8px;
-  background: #fcfdff;
-  padding: 16px;
+  border: 1px solid $color-line;
+  border-radius: $radius-3;
+  background: $color-panel;
+  padding: $space-4;
 }
 
 .editorItem {
-  margin-top: 12px;
+  margin-top: $space-3;
 
   > summary {
     display: flex;
@@ -548,7 +549,7 @@
     cursor: pointer;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: $space-4;
     list-style: none;
 
     &::-webkit-details-marker {
@@ -562,18 +563,18 @@
 
     strong {
       color: $color-ink;
-      font-size: 0.92rem;
+      font-size: $fs-md;
     }
 
     small {
       color: $color-muted;
-      font-size: 0.74rem;
+      font-size: $fs-xs;
       font-weight: 600;
     }
   }
 
   > .editorForm {
-    margin-top: 14px;
+    margin-top: $space-4;
   }
 }
 
@@ -581,84 +582,84 @@
   display: inline-flex;
   min-height: 28px;
   align-items: center;
-  border-radius: 999px;
-  font-size: 0.7rem;
+  border-radius: $radius-pill;
+  font-size: $fs-xs;
   font-weight: 800;
-  padding: 5px 10px;
+  padding: $space-1 $space-3;
 }
 
 .statusPublished {
-  background: #e9f8f0;
-  color: #25734b;
+  background: $color-success-soft;
+  color: $color-success-ink;
 }
 
 .statusDraft {
-  background: #fff5e7;
-  color: #956119;
+  background: $color-warning-soft;
+  color: $color-warning-ink;
 }
 
 .subsection {
   display: grid;
-  gap: 14px;
-  margin-top: 16px;
+  gap: $space-4;
+  margin-top: $space-4;
 
   h3,
   h4 {
-    font-size: 1rem;
+    font-size: $fs-base;
   }
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: $space-5;
 
   > div {
     min-width: 0;
   }
 
   h3 {
-    margin-bottom: 12px;
-    font-size: 0.95rem;
+    margin-bottom: $space-3;
+    font-size: $fs-md;
   }
 }
 
 .rowGroup,
 .blockRow {
   display: grid;
-  gap: 12px;
-  margin-top: 12px;
+  gap: $space-3;
+  margin-top: $space-3;
 }
 
 .deleteForm {
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid #f2d7d2;
-  margin-top: 16px;
-  padding-top: 14px;
+  border-top: 1px solid $color-danger-line;
+  margin-top: $space-4;
+  padding-top: $space-4;
 }
 
 .dangerButton,
 .secondaryButton {
   width: fit-content;
   min-height: 42px;
-  border-radius: 6px;
+  border-radius: $radius-2;
   font-weight: 800;
-  padding: 9px 14px;
+  padding: $space-2 $space-4;
 }
 
 .dangerButton {
-  border: 1px solid #d34b3d;
-  background: #fff4f1;
-  color: #a7271d;
+  border: 1px solid $color-danger;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
 
   &:hover:not(:disabled) {
-    background: #ffe7e1;
+    background: $color-danger-soft-strong;
   }
 }
 
 .secondaryButton {
-  border: 1px solid #cfdbea;
+  border: 1px solid $color-line-strong;
   background: $color-surface;
   color: $color-body;
 }
@@ -666,25 +667,25 @@
 .mediaGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: $space-4;
 }
 
 .mediaCard {
   display: grid;
   min-width: 0;
-  gap: 12px;
+  gap: $space-3;
 
   img {
     width: 100%;
     aspect-ratio: 4 / 3;
-    border-radius: 6px;
+    border-radius: $radius-2;
     object-fit: cover;
   }
 
   code {
     overflow-wrap: anywhere;
     color: $color-muted;
-    font-size: 0.72rem;
+    font-size: $fs-xs;
   }
 
   .inlineForm {
@@ -701,11 +702,11 @@
 }
 
 .error {
-  border-radius: 6px;
-  background: #fff0ec;
-  color: #a7271d !important;
+  border-radius: $radius-2;
+  background: $color-danger-soft;
+  color: $color-danger-ink !important;
   font-weight: 800;
-  padding: 10px;
+  padding: $space-3;
 }
 
 .helpText code {
@@ -716,14 +717,14 @@
   display: grid;
   width: fit-content;
   border: 1px solid $color-border;
-  border-radius: 8px;
+  border-radius: $radius-3;
   background: $color-surface;
-  padding: 10px;
+  padding: $space-3;
 }
 
 .stack {
   display: grid;
-  gap: 18px;
+  gap: $space-5;
 }
 
 .dialogBackdrop {
@@ -733,27 +734,27 @@
   display: grid;
   place-items: center;
   background: rgba(16, 24, 36, 0.58);
-  padding: 18px;
+  padding: $space-5;
 }
 
 .confirmDialog {
   display: grid;
   width: min(100%, 470px);
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 14px;
-  border-radius: 12px;
+  gap: $space-4;
+  border-radius: $radius-4;
   background: $color-surface;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
-  padding: 24px;
+  padding: $space-6;
 
   h2 {
-    margin-bottom: 7px;
-    font-size: 1.2rem;
+    margin-bottom: $space-2;
+    font-size: $fs-lg;
   }
 
   p {
     color: $color-muted;
-    font-size: 0.9rem;
+    font-size: $fs-md;
   }
 }
 
@@ -762,10 +763,10 @@
   width: 38px;
   height: 38px;
   place-items: center;
-  border-radius: 999px;
-  background: #fff0ec;
-  color: #a7271d;
-  font-size: 1.1rem;
+  border-radius: $radius-pill;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
+  font-size: $fs-lg;
   font-weight: 900;
 }
 
@@ -773,8 +774,8 @@
   display: flex;
   grid-column: 1 / -1;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 8px;
+  gap: $space-3;
+  margin-top: $space-2;
 }
 
 .adminToast {
@@ -854,7 +855,7 @@
     border-bottom: 1px solid $color-border;
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 4px 18px rgba(30, 54, 86, 0.06);
-    padding: 10px 16px;
+    padding: $space-3 $space-4;
 
     > button,
     > a {
@@ -863,14 +864,14 @@
       height: 44px;
       place-items: center;
       border: 0;
-      border-radius: 6px;
+      border-radius: $radius-2;
       background: transparent;
       color: $color-ink;
     }
 
     > button {
       align-content: center;
-      gap: 5px;
+      gap: $space-1;
 
       span {
         display: block;
@@ -885,12 +886,12 @@
     }
 
     > a {
-      font-size: 1.3rem;
+      font-size: $fs-xl;
     }
   }
 
   .adminPage {
-    padding: 20px;
+    padding: $space-5;
   }
 
   .adminHeader {
@@ -908,31 +909,31 @@
 
 @media (max-width: 620px) {
   .adminPage {
-    gap: 16px;
-    padding: 14px;
+    gap: $space-4;
+    padding: $space-4;
   }
 
   .adminHeader {
     display: grid;
-    padding: 22px;
+    padding: $space-6;
   }
 
   .metrics {
-    gap: 10px;
+    gap: $space-3;
 
     article {
       min-height: 120px;
-      padding: 16px;
+      padding: $space-4;
     }
   }
 
   .panel > summary {
     min-height: 70px;
-    padding: 15px 16px;
+    padding: $space-4 $space-4;
   }
 
   .panel > *:not(summary) {
-    margin: 0 16px 16px;
+    margin: 0 $space-4 $space-4;
   }
 
   .editorForm,
@@ -942,16 +943,16 @@
   }
 
   .editorForm {
-    padding: 14px;
+    padding: $space-4;
   }
 
   .authCard {
-    padding: 22px;
+    padding: $space-6;
   }
 
   .confirmDialog {
     grid-template-columns: 1fr;
-    padding: 20px;
+    padding: $space-5;
   }
 
   .dialogActions {
@@ -975,7 +976,7 @@
 .bigActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: $space-3;
 }
 
 .primaryAction {
@@ -983,11 +984,11 @@
   min-height: 52px;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: $radius-3;
   background: $color-accent;
-  color: #fff;
-  padding: 0 22px;
-  font-size: 1.05rem;
+  color: $color-surface;
+  padding: 0 $space-6;
+  font-size: $fs-base;
   font-weight: 800;
   text-decoration: none;
 }
@@ -996,7 +997,7 @@
   display: grid;
   margin: 0;
   padding: 0;
-  gap: 8px;
+  gap: $space-2;
   list-style: none;
 
   > li {
@@ -1004,10 +1005,10 @@
     min-height: 56px;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: $space-3;
     border: 1px solid $color-border;
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: $radius-3;
+    padding: $space-3 $space-4;
   }
 
   a:not(.secondaryButton) {
@@ -1019,7 +1020,7 @@
   small,
   time {
     color: $color-muted;
-    font-size: 0.85rem;
+    font-size: $fs-sm;
   }
 }
 
@@ -1034,7 +1035,7 @@
   input,
   textarea,
   select {
-    font-size: 1rem;
+    font-size: $fs-base;
   }
 }
 
@@ -1070,7 +1071,7 @@
       align-content: center;
       gap: 2px;
       color: $color-muted;
-      font-size: 0.78rem;
+      font-size: $fs-xs;
       font-weight: 800;
       text-decoration: none;
     }
