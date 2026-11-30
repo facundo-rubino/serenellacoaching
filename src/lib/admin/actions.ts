@@ -79,7 +79,7 @@ function safeMessage(error: unknown) {
 export async function loginAdminWithGoogleAction() {
   const supabase = await requireSupabaseServerClient();
   const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin") ?? getSiteUrl();
+  const origin = process.env.NODE_ENV === "production" ? getSiteUrl() : (requestHeaders.get("origin") ?? getSiteUrl());
   const redirectTo = new URL("/admin/auth/callback", origin).toString();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
