@@ -469,7 +469,7 @@ export async function runAdminAction(action: () => Promise<void>): Promise<Actio
 }
 
 const referralSourceSchema = z
-  .enum(["recomendacion", "instagram", "facebook", "google", "sitio_web", "otro"])
+  .enum(["recomendacion", "instagram", "facebook", "google", "sitio_web", "hotmart", "anuncio", "otro"])
   .nullable();
 const optionalDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
 

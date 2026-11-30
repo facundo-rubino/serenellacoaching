@@ -312,3 +312,28 @@ export function planImport(clients: ImportClient[], existing: ExistingClient[]):
   }
   return plan;
 }
+
+// Datos que se completan en un cliente que ya existe: nunca pisa lo que hay, suma etiquetas.
+export type ClientFillable = Pick<
+  ImportClient,
+  "phone" | "email" | "country" | "region" | "city" | "referral_source" | "acquisition_campaign" | "first_visit_date" | "notes" | "tags"
+>;
+
+export function fillPatch(current: ClientFillable, incoming: ImportClient): Partial<ClientFillable> {
+  const patch: Partial<ClientFillable> = {};
+  for (const key of ["phone", "email", "country", "region", "city", "referral_source", "acquisition_campaign", "first_visit_date", "notes"] as const) {
+    if (current[key] == null && incoming[key] != null) patch[key] = incoming[key];
+  }
+  if (incoming.first_visit_date && current.first_visit_date && incoming.first_visit_date < current.first_visit_date) {
+    patch.first_visit_date = incoming.first_visit_date;
+  }
+  const tags = [...new Set([...(current.tags ?? []), ...incoming.tags])];
+  if (tags.length !== (current.tags ?? []).length) patch.tags = tags;
+  return patch;
+}
+
+export function clientKey(c: { email: string | null; phone?: string | null; phone_wa?: string | null }) {
+  if (c.email) return `e:${c.email.toLowerCase()}`;
+  const phone = c.phone_wa ?? waPhone(c.phone ?? null);
+  return phone ? `t:${phone}` : null;
+}

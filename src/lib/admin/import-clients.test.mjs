@@ -78,3 +78,13 @@ test("planImport cruza por email y luego por teléfono", () => {
   assert.deepEqual(plan.update.map((u) => u.id), ["1", "2"]);
   assert.deepEqual(plan.create.map((c) => c.full_name), ["C"]);
 });
+
+test("fillPatch no pisa datos y suma etiquetas", async () => {
+  const { fillPatch, clientKey } = await import("./import-clients.ts");
+  const current = { phone: "099", email: null, country: null, region: null, city: "Mvd", referral_source: null, acquisition_campaign: null, first_visit_date: "2025-05-01", notes: null, tags: ["Reiki"] };
+  const [incoming] = parseImport([["nombre", "telefono", "email", "ciudad", "primera_visita", "etiquetas"], ["X", "091", "x@y.com", "Salto", "01/01/2025", "Reiki, Tarot"]]).clients;
+  assert.deepEqual(fillPatch(current, incoming), { email: "x@y.com", first_visit_date: "2025-01-01", tags: ["Reiki", "Tarot"] });
+  assert.deepEqual(fillPatch({ ...current, email: "x@y.com", first_visit_date: "2025-01-01", tags: ["Reiki", "Tarot"] }, incoming), {});
+  assert.equal(clientKey({ email: "A@B.com" }), "e:a@b.com");
+  assert.equal(clientKey({ email: null, phone: "099123456" }), "t:59899123456");
+});
