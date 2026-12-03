@@ -43,7 +43,7 @@ Las imágenes públicas viven en `public/assets/img`.
    - Agregar `http://localhost:3000`, `https://serenellacoaching.com` y `https://www.serenellacoaching.com` como orígenes autorizados.
    - Agregar como redirect URI la callback que muestra Supabase en **Authentication → Providers → Google** (`https://<project-ref>.supabase.co/auth/v1/callback`).
    - Copiar el Client ID y Client Secret en el provider Google de Supabase y activarlo.
-   - En **Authentication → URL Configuration**, configurar el Site URL y permitir `/admin/auth/callback` para local, preview y producción.
+   - En **Authentication → URL Configuration**, configurar el Site URL y permitir `/admin/auth/callback` para local y producción.
 4. Entrar una primera vez en `/admin/login` con la cuenta de Google elegida. El acceso será rechazado, pero Supabase creará el usuario y su perfil.
 5. Marcar esa cuenta como admin:
    ```sql
@@ -60,20 +60,20 @@ El panel rechaza sesiones administrativas que no provengan de Google, aunque el 
 
 ## Reseñas de Google
 
-La home muestra una única instancia del widget gratuito de EmbedSocial. El botón del bloque y la ruta heredada `/testimonios` redirigen al perfil público de Google, por lo que no se carga un segundo widget.
+La home muestra hasta 5 reseñas reales leídas del servidor con Places API (New), cacheadas 24 h. El botón del bloque y la ruta heredada `/testimonios` redirigen al perfil público de Google.
 
-1. Crear un widget gratuito en [EmbedSocial](https://embedsocial.com/free-google-reviews-widget/) y conectar la cuenta que administra el perfil comercial de Google.
-2. Configurarlo en español como carrusel, con lazy loading y la opción para SPA/Ajax habilitada.
-3. Copiar únicamente el valor `data-ref` del código JavaScript generado para el widget AI (`embedsocial-hashtag`) y configurar:
-   - `NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF`
+1. En Google Cloud, habilitar **Places API (New)** y crear una API key restringida a esa API.
+2. Obtener el Place ID del negocio con el [Place ID Finder](https://developers.google.com/maps/documentation/places/web-service/place-id).
+3. Configurar:
+   - `GOOGLE_PLACES_API_KEY` y `GOOGLE_PLACE_ID` (solo servidor, sin `NEXT_PUBLIC_`).
    - `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` con el enlace HTTPS al perfil público de Google.
-4. Agregar ambas variables en local y en la app de Hostinger.
+4. Agregar las variables en local y en la app de Hostinger.
 
-El plan gratuito informado por EmbedSocial admite 500 visualizaciones mensuales. Como el widget está en la home, conviene controlar ese consumo durante el primer mes. Los testimonios manuales permanecen en Supabase y en `/admin` como respaldo, pero no se muestran públicamente. Si el widget no está configurado o su script falla, la home conserva el mensaje y el enlace directo a Google cuando esté configurado.
+Places API devuelve como máximo 5 reseñas, elegidas por Google. Si faltan las variables o la API falla, el bloque no muestra reseñas y conserva el enlace a Google.
 
 ## Deploy en Hostinger
 
-Hostinger aloja el sitio (app Node.js) y el correo. Los headers de seguridad están en `next.config.ts` y `/api/health` sirve para las pruebas de humo.
+Hostinger aloja el sitio (app Node.js) y el correo. Los headers de seguridad están en `next.config.mjs` y `/api/health` sirve para las pruebas de humo.
 
 Requisito: un plan con **Node.js Web App** (Business, Cloud o VPS). Los planes sin Node no pueden correr el admin ni los formularios.
 

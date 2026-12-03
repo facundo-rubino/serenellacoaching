@@ -2,7 +2,8 @@ const requiredVariables = [
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_ANON_KEY",
   "NEXT_PUBLIC_SITE_URL",
-  "NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF",
+  "GOOGLE_PLACES_API_KEY",
+  "GOOGLE_PLACE_ID",
   "NEXT_PUBLIC_GOOGLE_REVIEWS_URL",
 ];
 
@@ -36,12 +37,6 @@ for (const name of [
   } catch {
     errors.push(`${name} must be a valid URL`);
   }
-}
-
-const embedSocialWidgetRef = process.env.NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF?.trim();
-
-if (embedSocialWidgetRef && !/^[A-Za-z0-9_-]{20,200}$/.test(embedSocialWidgetRef)) {
-  errors.push("NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF must contain only its data-ref identifier");
 }
 
 if (errors.length > 0) {

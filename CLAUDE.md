@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # CLAUDE.md
 
 Backoffice + sitio público para Serenella, terapeuta holística con poca experiencia tecnológica.
