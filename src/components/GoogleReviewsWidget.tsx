@@ -1,76 +1,63 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
+import { ReviewsCarousel } from "./ReviewsCarousel";
 import styles from "./GoogleReviewsWidget.module.scss";
 
-const EMBEDSOCIAL_SCRIPT_ID = "EmbedSocialHashtagScript";
-const EMBEDSOCIAL_SCRIPT_URL = "https://embedsocial.com/cdn/ht.js";
-
-type GoogleReviewsWidgetProps = {
-  widgetRef?: string;
+type Review = {
+  rating?: number;
+  relativePublishTimeDescription?: string;
+  text?: { text?: string };
+  authorAttribution?: { displayName?: string; uri?: string; photoUri?: string };
 };
 
-export function GoogleReviewsWidget({ widgetRef }: GoogleReviewsWidgetProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">(
-    widgetRef ? "loading" : "idle",
-  );
+type PlaceResponse = { rating?: number; userRatingCount?: number; reviews?: Review[] };
 
-  useEffect(() => {
-    const container = containerRef.current;
+async function fetchPlace(): Promise<PlaceResponse | null> {
+  const key = process.env.GOOGLE_PLACES_API_KEY?.trim();
+  const placeId = process.env.GOOGLE_PLACE_ID?.trim();
 
-    if (!widgetRef || !container) {
-      return;
-    }
+  if (!key || !placeId) return null;
 
-    setStatus("loading");
+  try {
+    const res = await fetch(
+      `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=es`,
+      {
+        headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "rating,userRatingCount,reviews" },
+        next: { revalidate: 86400 },
+      },
+    );
 
-    const updateStatus = () => {
-      if (container.querySelector("iframe")) {
-        setStatus("ready");
-      }
-    };
+    return res.ok ? ((await res.json()) as PlaceResponse) : null;
+  } catch {
+    return null;
+  }
+}
 
-    const observer = new MutationObserver(updateStatus);
+const stars = (n = 0) => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
 
-    observer.observe(container, { childList: true, subtree: true });
-    updateStatus();
+export async function GoogleReviewsWidget() {
+  const place = await fetchPlace();
+  const reviews = place?.reviews?.filter((r) => r.text?.text) ?? [];
 
-    const handleError = () => setStatus("error");
-    let script = document.getElementById(EMBEDSOCIAL_SCRIPT_ID) as HTMLScriptElement | null;
-
-    if (!script) {
-      script = document.createElement("script");
-      script.id = EMBEDSOCIAL_SCRIPT_ID;
-      script.src = EMBEDSOCIAL_SCRIPT_URL;
-      script.async = true;
-      document.head.appendChild(script);
-    }
-
-    script.addEventListener("error", handleError);
-
-    return () => {
-      observer.disconnect();
-      script.removeEventListener("error", handleError);
-    };
-  }, [widgetRef]);
+  // ponytail: Places API devuelve máx. 5 reseñas elegidas por Google; migrar a Business Profile API si hacen falta más.
+  if (!place || reviews.length === 0) return null;
 
   return (
     <div className={styles.widgetShell}>
-      {status === "idle" ? (
-        <p role="status">La integración con Google todavía no está configurada.</p>
-      ) : null}
-      {status === "loading" ? <p role="status">Cargando reseñas de Google…</p> : null}
-      {status === "error" ? (
-        <p role="alert">No pudimos cargar las reseñas en este momento.</p>
-      ) : null}
-      <div
-        ref={containerRef}
-        className={`embedsocial-hashtag ${styles.widget} ${status === "ready" ? styles.ready : ""}`}
-        data-ref={widgetRef}
-        data-dynamicload="yes"
-        data-lazyload="yes"
-        aria-label="Reseñas verificadas en Google"
+      <p className={styles.summary}>
+        <strong>{place.rating?.toFixed(1)}</strong>{" "}
+        <span aria-hidden="true">{stars(place.rating)}</span>{" "}
+        <span>
+          {place.userRatingCount} reseñas en Google
+        </span>
+      </p>
+      <ReviewsCarousel
+        reviews={reviews.map((r) => ({
+          author: r.authorAttribution?.displayName ?? "Usuario de Google",
+          authorUrl: r.authorAttribution?.uri,
+          photoUrl: r.authorAttribution?.photoUri,
+          rating: r.rating ?? 0,
+          time: r.relativePublishTimeDescription,
+          text: r.text?.text ?? "",
+        }))}
       />
     </div>
   );

@@ -13,7 +13,6 @@ import styles from "./page.module.scss";
 export default async function HomePage() {
   const { about, contactInfo, courses, faqItems, pages, therapies } = await getPublicContent();
   const home = pages.home.sections;
-  const widgetRef = process.env.NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF?.trim();
   const googleReviewsUrl = process.env.NEXT_PUBLIC_GOOGLE_REVIEWS_URL?.trim();
 
   return (
@@ -44,7 +43,7 @@ export default async function HomePage() {
                     "Conocé las experiencias compartidas por quienes trabajaron con Serenella."}
                 </p>
                 <div className={styles.testimonialWidget}>
-                  <GoogleReviewsWidget widgetRef={widgetRef} />
+                  <GoogleReviewsWidget />
                 </div>
                 {googleReviewsUrl ? (
                   <a
