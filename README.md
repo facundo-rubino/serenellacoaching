@@ -28,7 +28,7 @@ Las imágenes públicas viven en `public/assets/img`.
 
 ## Supabase
 
-1. Crear un proyecto Supabase y configurar en Vercel/local:
+1. Crear un proyecto Supabase y configurar en Hostinger/local:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `NEXT_PUBLIC_SITE_URL`
@@ -41,7 +41,7 @@ Las imágenes públicas viven en `public/assets/img`.
    - Agregar `http://localhost:3000`, `https://serenellacoaching.com` y `https://www.serenellacoaching.com` como orígenes autorizados.
    - Agregar como redirect URI la callback que muestra Supabase en **Authentication → Providers → Google** (`https://<project-ref>.supabase.co/auth/v1/callback`).
    - Copiar el Client ID y Client Secret en el provider Google de Supabase y activarlo.
-   - En **Authentication → URL Configuration**, configurar el Site URL y permitir `/admin/auth/callback` para local, preview y producción.
+   - En **Authentication → URL Configuration**, configurar el Site URL y permitir `/admin/auth/callback` para local y producción.
 4. Entrar una primera vez en `/admin/login` con la cuenta de Google elegida. El acceso será rechazado, pero Supabase creará el usuario y su perfil.
 5. Marcar esa cuenta como admin:
    ```sql
@@ -57,39 +57,32 @@ El panel rechaza sesiones administrativas que no provengan de Google, aunque el 
 
 ## Reseñas de Google
 
-La home muestra una única instancia del widget gratuito de EmbedSocial. El botón del bloque y la ruta heredada `/testimonios` redirigen al perfil público de Google, por lo que no se carga un segundo widget.
+La home muestra hasta 5 reseñas reales leídas del servidor con Places API (New), cacheadas 24 h. El botón del bloque y la ruta heredada `/testimonios` redirigen al perfil público de Google.
 
-1. Crear un widget gratuito en [EmbedSocial](https://embedsocial.com/free-google-reviews-widget/) y conectar la cuenta que administra el perfil comercial de Google.
-2. Configurarlo en español como carrusel, con lazy loading y la opción para SPA/Ajax habilitada.
-3. Copiar únicamente el valor `data-ref` del código JavaScript generado para el widget AI (`embedsocial-hashtag`) y configurar:
-   - `NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF`
+1. En Google Cloud, habilitar **Places API (New)** y crear una API key restringida a esa API.
+2. Obtener el Place ID del negocio con el [Place ID Finder](https://developers.google.com/maps/documentation/places/web-service/place-id).
+3. Configurar:
+   - `GOOGLE_PLACES_API_KEY` y `GOOGLE_PLACE_ID` (solo servidor, sin `NEXT_PUBLIC_`).
    - `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` con el enlace HTTPS al perfil público de Google.
-4. Agregar ambas variables en local, Preview y Production de Vercel.
+4. Agregar las variables en local y en las variables de entorno de la app Node.js en Hostinger (hPanel).
 
-El plan gratuito informado por EmbedSocial admite 500 visualizaciones mensuales. Como el widget está en la home, conviene controlar ese consumo durante el primer mes. Los testimonios manuales permanecen en Supabase y en `/admin` como respaldo, pero no se muestran públicamente. Si el widget no está configurado o su script falla, la home conserva el mensaje y el enlace directo a Google cuando esté configurado.
+Places API devuelve como máximo 5 reseñas, elegidas por Google. Si faltan las variables o la API falla, el bloque no muestra reseñas y conserva el enlace a Google.
 
-## Deploy en Vercel
+## Deploy en Hostinger
 
-El repo queda preparado para Vercel con `vercel.json`, headers básicos de seguridad y `/api/health` para smoke tests.
+Producción corre en Hostinger como aplicación Node.js (`npm run build` + `npm start`). Los headers de seguridad y la CSP viven en `next.config.ts`; `/api/health` sirve para smoke tests.
 
-Para migrar desde Hostinger sin cortar producción:
-
-1. Importar el repositorio en Vercel y configurar todas las variables obligatorias de `.env.example`.
+1. En hPanel, crear la aplicación Node.js apuntando al repositorio y cargar todas las variables obligatorias de `.env.example` en sus variables de entorno.
 2. Ejecutar `npm run release:check` con las mismas variables que tendrá producción.
-3. Deployar a preview y validar:
+3. Deployar y validar:
    - `/`
    - `/admin/login`
    - `/api/health`
    - `/robots.txt`
    - `/sitemap.xml`
 4. Confirmar que `/api/health` responde HTTP 200 y `checks.database: "ok"`.
-5. Agregar `serenellacoaching.com` y `www.serenellacoaching.com` al proyecto de Vercel.
-6. Mantener Hostinger como producción hasta que el preview de Vercel esté validado.
-7. Cambiar DNS en Hostinger cuando esté todo listo:
-   - dominio raíz/apex: `A` hacia `76.76.21.21`
-   - `www`: `CNAME` hacia el destino que indique Vercel en el dashboard
-8. Verificar SSL, navegación pública, formulario de contacto, login y MFA antes de apagar el hosting anterior.
+5. Verificar SSL, navegación pública, formulario de contacto, login y MFA.
 
-Nota: Vercel Hobby es para uso personal/no comercial. Para un sitio comercial o con pagos PayPal, planificar Vercel Pro o elegir un hosting que permita uso comercial en free tier.
+Las variables nuevas solo se leen al reiniciar la app: reiniciarla tras cambiarlas.
 
 La lista operativa completa para el lanzamiento y rollback está en [`RELEASE.md`](./RELEASE.md).
