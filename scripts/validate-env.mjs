@@ -38,6 +38,12 @@ for (const name of [
   }
 }
 
+// Keys the public forms' rate limit (spec 008). Long and random: it protects visitors' IPs.
+const rateLimitSecret = process.env.RATE_LIMIT_SECRET ?? "";
+if (rateLimitSecret.length < 32) {
+  errors.push("RATE_LIMIT_SECRET is required (at least 32 random characters)");
+}
+
 const embedSocialWidgetRef = process.env.NEXT_PUBLIC_EMBEDSOCIAL_WIDGET_REF?.trim();
 
 if (embedSocialWidgetRef && !/^[A-Za-z0-9_-]{20,200}$/.test(embedSocialWidgetRef)) {

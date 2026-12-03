@@ -1,0 +1,14 @@
+@use "admin-tokens" as *;
+
+.day {
+  display: grid;
+  gap: $space-3;
+}
+
+.dayTitle {
+  color: $color-muted;
+  font-size: $fs-sm;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

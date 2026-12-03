@@ -5,3 +5,11 @@ build/
 *.tsbuildinfo
 .env*
 !.env.example
+
+# Local cache of the design hook
+.impeccable/
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/

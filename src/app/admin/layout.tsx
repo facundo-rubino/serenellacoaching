@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { AdminToaster } from "./AdminToaster";
+import { headers } from "next/headers";
+
+import { AdminThemeRoot, AdminToaster } from "@/features/admin-shell";
 
 export const metadata: Metadata = {
   robots: {
@@ -9,11 +11,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
-    <>
+    <AdminThemeRoot nonce={nonce}>
       {children}
       <AdminToaster />
-    </>
+    </AdminThemeRoot>
   );
 }

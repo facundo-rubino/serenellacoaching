@@ -9,19 +9,24 @@ Objetivo y roadmap: ver [`docs/VISION.md`](docs/VISION.md). Cada feature se defi
 - `npm run dev`: entorno local.
 - `npm run build`: build de producción.
 - `npm run start`: servir el build de producción.
-- `npm run lint`: validación ESLint.
+- `npm run lint`: ESLint sin warnings permitidos (`lint:fix` corrige lo automático).
+- `npm run format`: formatea con Prettier (`format:check` solo verifica).
 - `npm run typecheck`: validación TypeScript.
-- `npm run check`: lint y TypeScript.
+- `npm run test`: tests con Vitest (`test:watch` en modo interactivo).
+- `npm run check`: formato, lint, TypeScript y tests (antes de pushear).
+- `npm run verify`: `check` + build. Es lo que corre la CI en cada PR.
 - `npm run env:check`: valida las variables obligatorias de producción.
-- `npm run release:check`: validación completa previa a un release (entorno, lint, tipos y build).
+- `npm run release:check`: validación completa previa a un release (entorno + `verify`).
 
 ## Arquitectura
 
-- `src/app`: rutas App Router.
-- `src/components`: componentes visuales reutilizables.
-- `src/lib/content`: capa de lectura server-side para contenido público desde Supabase, con fallback local.
-- `src/lib/admin`: guardas, acciones y data loader del dashboard `/admin`.
-- `src/lib/routes.ts`: helpers de rutas.
+- `src/app`: rutas App Router. Solo componen features; `(public)/` es el sitio (con header y footer), `admin/` el backoffice.
+- `src/features/<nombre>`: una carpeta por tema del sitio (`content`, `site`, `home`, `contact`, `inquiry`, `intake`, `survey`…). Adentro: `data/` (lecturas server-only), `model/` (tipos, schemas zod, lógica pura), `ui/` (componentes), `actions.ts` (server actions) e `index.ts`, la única puerta de entrada.
+- `src/shared`: lo que usan varias features: `supabase/` (clientes), `lib/` (rutas, email, helpers de formularios), `ui/` (formulario público, títulos de sección).
+- `src/lib/admin`, `src/lib/whatsapp`: backoffice y WhatsApp (se ordenan en la fase 6 de la spec 008).
+
+Reglas (las controla `npm run lint`): archivos en kebab-case; las rutas importan `@/features/<nombre>`, nunca archivos internos ni Supabase; una feature usa otra solo por su `index.ts`; `shared/` no depende de features. Ver `docs/specs/008-limpieza-sitio-publico.md`.
+
 - `src/styles`: tokens y estilos globales SCSS.
 - `supabase/migrations`: esquema relacional, RLS, helpers y Storage.
 - `supabase/seed.sql`: contenido inicial migrado desde el sitio hardcodeado.

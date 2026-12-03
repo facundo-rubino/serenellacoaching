@@ -26,6 +26,7 @@ Migración `202611290001_forms_crm.sql`:
 ## UX
 
 **Sitio**
+
 - `/contacto`: formulario propio (nombre, WhatsApp, email, mensaje). Reemplaza al Google Form. "Comenzar" y "Recibí novedades" llevan ahí.
 - Página de cada curso: "Quiero participar" → consulta con el curso asociado.
 - `/ficha/[token]`: datos básicos + consentimiento obligatorio.
@@ -33,6 +34,7 @@ Migración `202611290001_forms_crm.sql`:
 - Las tres páginas están en `noindex`. Hay campo trampa contra bots.
 
 **Admin**
+
 - Menú: Inicio, Clientes, **Consultas**, Sesiones, Mi sitio (amplía el límite de 4 de spec 000/003: las consultas son trabajo diario).
 - Consultas: pendientes primero; WhatsApp con respuesta armada, "Pasar a clientes" (crea el cliente con origen "Sitio web" y marca la consulta como atendida) y "Ya la respondí".
 - Ficha del cliente: "Mandar ficha" (WhatsApp / mail) mientras no la completó. En cada sesión: "Pedir opinión" (WhatsApp / mail) o el puntaje recibido.

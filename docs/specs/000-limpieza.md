@@ -11,6 +11,7 @@ El admin actual (`src/app/admin/page.tsx`, ~700 líneas) es un CMS genérico: co
 - Agregados `docs/VISION.md`, specs y `CLAUDE.md` para alinear objetivos.
 
 Las secciones 1–3 de abajo quedaron resueltas en la segunda iteración. Sigue pendiente:
+
 - Subir fotos directamente desde el formulario de terapia/curso (hoy hay que pegar un enlace; la biblioteca multimedia está en Avanzado).
 - Tests (sección 4) y las preguntas abiertas.
 
@@ -26,13 +27,13 @@ Las secciones 1–3 de abajo quedaron resueltas en la segunda iteración. Sigue 
 
 ### 1. Separar "lo de ella" de "lo técnico"
 
-| Sección actual | Decisión |
-| --- | --- |
-| Contenido (terapias / cursos) | **Queda** para ella, simplificado: título, resumen, foto, texto, publicado sí/no. SEO y `sort_order` se ocultan (autogenerados). |
-| FAQ | **Queda** para ella. |
-| Contacto (email, teléfono, dirección) | **Queda** para ella. `map_embed_url` y `form_url` → técnico. |
-| Configuración del sitio, navegación, redes, secciones de página, media | **Pasan a `/admin/avanzado`**, visible solo para Facundo. |
-| Testimonios manuales (`reviews`) | No se muestran en el sitio. **Quitar del admin.** Decidir si se borra la tabla (ver preguntas). |
+| Sección actual                                                         | Decisión                                                                                                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Contenido (terapias / cursos)                                          | **Queda** para ella, simplificado: título, resumen, foto, texto, publicado sí/no. SEO y `sort_order` se ocultan (autogenerados). |
+| FAQ                                                                    | **Queda** para ella.                                                                                                             |
+| Contacto (email, teléfono, dirección)                                  | **Queda** para ella. `map_embed_url` y `form_url` → técnico.                                                                     |
+| Configuración del sitio, navegación, redes, secciones de página, media | **Pasan a `/admin/avanzado`**, visible solo para Facundo.                                                                        |
+| Testimonios manuales (`reviews`)                                       | No se muestran en el sitio. **Quitar del admin.** Decidir si se borra la tabla (ver preguntas).                                  |
 
 ### 2. Partir el monolito del admin
 

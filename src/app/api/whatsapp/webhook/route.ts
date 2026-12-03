@@ -1,4 +1,4 @@
-import { createServiceSupabaseClient } from "@/lib/supabase/admin";
+import { createServiceSupabaseClient } from "@/shared/supabase/admin";
 import { isOptOut, parseWebhook, verifySignature } from "@/lib/whatsapp/cloud";
 
 export const dynamic = "force-dynamic";
@@ -32,18 +32,16 @@ export async function POST(request: Request) {
 
   for (const message of messages) {
     // Duplicate deliveries from Meta are ignored by the unique wa_message_id.
-    const { error } = await supabase
-      .from("whatsapp_messages")
-      .upsert(
-        {
-          direction: "in",
-          phone_wa: message.from,
-          wa_message_id: message.id,
-          body: message.text,
-          status: "received",
-        },
-        { onConflict: "wa_message_id", ignoreDuplicates: true },
-      );
+    const { error } = await supabase.from("whatsapp_messages").upsert(
+      {
+        direction: "in",
+        phone_wa: message.from,
+        wa_message_id: message.id,
+        body: message.text,
+        status: "received",
+      },
+      { onConflict: "wa_message_id", ignoreDuplicates: true },
+    );
     if (error) return new Response("Database error", { status: 500 }); // Meta retries
 
     const { data: client } = await supabase

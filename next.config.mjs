@@ -1,22 +1,13 @@
-// .mjs (not .ts): Hostinger's old glibc forces Next's WASM SWC, which can't load a TS config.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'self'",
-  "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://embedsocial.com https://*.embedsocial.com",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://*.supabase.co https://www.google-analytics.com https://embedsocial.com https://*.embedsocial.com",
-  "font-src 'self' data:",
-  "frame-src https://maps.google.com https://www.google.com https://embedsocial.com https://*.embedsocial.com",
-  "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://embedsocial.com https://*.embedsocial.com",
-  "upgrade-insecure-requests",
-].join("; ");
+import { fileURLToPath } from "node:url";
 
+// .mjs (not .ts): Hostinger's old glibc forces Next's WASM SWC, which can't load a TS config.
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Lets every SCSS module write `@use "tokens" as *;` regardless of its folder depth.
+  sassOptions: {
+    loadPaths: [fileURLToPath(new URL("./src/styles", import.meta.url))],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -27,16 +18,27 @@ const nextConfig = {
     ],
   },
   async headers() {
-    return [
+    const shared = [
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "DENY" },
       {
-        source: "/(.*)",
+        key: "Permissions-Policy",
+        value:
+          "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()",
+      },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    ];
+
+    return [
+      // Pages get their CSP (with a per-request nonce) from src/proxy.ts.
+      { source: "/(.*)", headers: shared },
+      // API routes only return JSON: nothing may run or be framed.
+      {
+        source: "/api/(.*)",
         headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" },
         ],
       },
     ];

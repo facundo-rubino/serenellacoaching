@@ -1,0 +1,45 @@
+@use "admin-tokens" as *;
+
+.group {
+  display: grid;
+  gap: $space-3;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+
+  h3 {
+    font-size: $fs-md;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+}
+
+.message {
+  color: $color-ink;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+// Same-height buttons whether they are links or live inside a form.
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: $space-2;
+
+  > form {
+    display: grid;
+  }
+
+  a,
+  button {
+    width: 100%;
+    min-height: $button-main-height;
+  }
+}
+
+.handled {
+  background: $color-soft;
+}

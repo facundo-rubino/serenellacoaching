@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin/auth";
-import { ImportForm } from "./ImportForm";
-import styles from "../../../admin.module.scss";
+import { requireAdmin } from "@/features/admin-auth";
+import { ImportForm } from "@/features/admin-clients";
+import { adminUi as ui } from "@/features/admin-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -9,18 +9,18 @@ export const metadata = {
   title: "Subir clientes",
 };
 
-export default async function ImportClientsPage() {
+export default async function ImportClientsRoute() {
   await requireAdmin();
 
   return (
-    <section className={styles.dashboardOverview}>
-      <header className={styles.adminHeader}>
-        <div>
-          <h1>Subir clientes desde un archivo</h1>
-          <p><Link href="/admin/clientes">← Volver a clientes</Link></p>
-        </div>
+    <div className={ui.page}>
+      <header className={ui.pageHeader}>
+        <Link className={ui.backLink} href="/admin/clientes">
+          <span aria-hidden="true">←</span> Clientes
+        </Link>
+        <h1>Subir clientes desde un archivo</h1>
       </header>
       <ImportForm />
-    </section>
+    </div>
   );
 }

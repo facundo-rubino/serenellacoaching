@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { createServiceSupabaseClient } from "@/lib/supabase/admin";
+import { createServiceSupabaseClient } from "@/shared/supabase/admin";
 import { whatsappConfigured } from "@/lib/whatsapp/cloud";
 import { processOutbox } from "@/lib/whatsapp/outbox";
 

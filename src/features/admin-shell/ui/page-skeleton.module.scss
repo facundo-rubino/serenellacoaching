@@ -1,0 +1,58 @@
+@use "admin-tokens" as *;
+
+.skeleton {
+  display: grid;
+  width: min(100%, 420px);
+  gap: $space-4;
+  margin-inline: auto;
+  padding-top: $space-2;
+
+  > div:not(.row),
+  .button {
+    border-radius: $radius-card;
+    background: $color-soft;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+}
+
+.title {
+  width: 60%;
+  height: 34px;
+  margin-bottom: $space-4;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+}
+
+.button {
+  height: $button-main-height;
+}
+
+.card {
+  height: 88px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton > div:not(.row),
+  .button {
+    animation: none;
+  }
+}

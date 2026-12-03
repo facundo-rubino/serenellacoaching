@@ -1,0 +1,376 @@
+@use "admin-tokens" as *;
+
+// Shared pieces of every admin screen (spec 009): page, header, card, form fields, buttons,
+// lists and tags. Screens compose these; their own module only adds what is unique to them.
+
+// Page
+
+.page {
+  display: grid;
+  width: min(100%, 720px);
+  align-content: start;
+  gap: $space-6;
+  margin-inline: auto;
+}
+
+.pageHeader {
+  display: grid;
+  gap: $space-2;
+
+  h1 {
+    font-size: $fs-2xl;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  p {
+    color: $color-body;
+  }
+}
+
+.backLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-self: start;
+  gap: $space-1;
+  color: $color-body;
+  font-size: $fs-sm;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-ink;
+    text-decoration: underline;
+  }
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin-top: $space-2;
+}
+
+// Cards and sections
+
+.card {
+  display: grid;
+  gap: $space-4;
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  padding: $space-5;
+
+  > h2 {
+    font-size: $fs-lg;
+    font-weight: 700;
+  }
+}
+
+.sectionTitle {
+  font-size: $fs-lg;
+  font-weight: 700;
+}
+
+.muted {
+  color: $color-muted;
+  font-size: $fs-sm;
+}
+
+.body {
+  color: $color-body;
+}
+
+.empty {
+  border: 1px dashed $color-line-strong;
+  border-radius: $radius-card;
+  color: $color-body;
+  padding: $space-5;
+  text-align: center;
+}
+
+// Forms
+
+.form {
+  display: grid;
+  gap: $space-4;
+
+  label {
+    display: grid;
+    gap: $space-2;
+    color: $color-ink;
+    font-size: $fs-sm;
+    font-weight: 700;
+  }
+
+  label > small {
+    color: $color-muted;
+    font-weight: 400;
+  }
+
+  :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    width: 100%;
+    min-height: $control-height;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-3;
+    background: $color-surface;
+    color: $color-ink;
+    font-size: $fs-base;
+    font-weight: 400;
+    padding: $space-3;
+
+    &:focus {
+      border-color: $color-accent;
+      outline: 3px solid $color-focus;
+      outline-offset: 0;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  details {
+    border-top: 1px solid $color-line;
+    padding-top: $space-3;
+  }
+
+  summary {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    color: $color-ink;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  details[open] > summary {
+    margin-bottom: $space-3;
+  }
+}
+
+.fields {
+  display: grid;
+  gap: $space-4;
+}
+
+.check {
+  display: flex !important;
+  min-height: 44px;
+  align-items: center;
+  gap: $space-3 !important;
+  font-weight: 500 !important;
+
+  input {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    accent-color: $color-accent;
+  }
+}
+
+// Buttons
+
+.buttonPrimary,
+.buttonSecondary,
+.buttonDanger,
+.buttonQuiet {
+  display: inline-flex;
+  min-height: $control-height;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  border: 1px solid transparent;
+  border-radius: $radius-pill;
+  cursor: pointer;
+  font-size: $fs-base;
+  font-weight: 700;
+  padding-inline: $space-5;
+  text-align: center;
+  text-decoration: none;
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
+.buttonPrimary {
+  min-height: $button-main-height;
+  border-radius: $radius-4;
+  background: $color-accent;
+  color: $color-on-accent;
+
+  &:hover:not(:disabled) {
+    background: $color-accent-strong;
+  }
+}
+
+.buttonSecondary {
+  border-color: $color-line-strong;
+  background: $color-surface;
+  color: $color-ink;
+
+  &:hover:not(:disabled) {
+    background: $color-soft;
+  }
+}
+
+.buttonDanger {
+  border-color: $color-danger-line;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
+
+  &:hover:not(:disabled) {
+    background: $color-danger-soft-strong;
+  }
+}
+
+.buttonQuiet {
+  min-height: 44px;
+  background: transparent;
+  color: $color-body;
+  padding-inline: $space-3;
+
+  &:hover:not(:disabled) {
+    background: $color-soft;
+    color: $color-ink;
+  }
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+// Lists of people or things
+
+.list {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: $space-3;
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  color: $color-ink;
+  padding: $space-3 $space-4;
+  text-decoration: none;
+
+  &:is(a):hover {
+    border-color: $color-line-strong;
+  }
+}
+
+.rowText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+
+  strong {
+    font-weight: 700;
+  }
+
+  small {
+    color: $color-body;
+    font-size: $fs-sm;
+  }
+}
+
+.avatar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: $radius-pill;
+  background: $color-accent-soft;
+  color: $color-ink;
+  font-weight: 700;
+}
+
+.chevron {
+  color: $color-muted;
+  font-size: $fs-xl;
+}
+
+// Tags
+
+.tag,
+.tagWarning,
+.tagSuccess {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  border-radius: $radius-pill;
+  font-size: $fs-xs;
+  font-weight: 700;
+  padding: $space-1 $space-3;
+  text-decoration: none;
+}
+
+.tag {
+  background: $color-soft;
+  color: $color-ink;
+}
+
+.tagWarning {
+  background: $color-warning-soft;
+  color: $color-warning-ink;
+}
+
+.tagSuccess {
+  background: $color-success-soft;
+  color: $color-success-ink;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+@media (max-width: 480px) {
+  .buttonRow > :is(a, button, form) {
+    flex: 1 1 100%;
+  }
+
+  .buttonRow > form > button {
+    width: 100%;
+  }
+}
+
+// Messages
+
+.error {
+  border: 1px solid $color-danger-line;
+  border-radius: $radius-4;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
+  font-weight: 500;
+  padding: $space-3 $space-4;
+}
+
+.bullets {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  color: $color-body;
+  padding-left: $space-5;
+}

@@ -29,20 +29,23 @@ Orden de prioridad:
 
 ## Roadmap
 
-| Fase | Spec | Estado |
-| --- | --- | --- |
-| 0 | [000 – Limpieza y simplificación](specs/000-limpieza.md) | Hecha (faltan fotos y tests) |
-| 1 | [001 – Clientes](specs/001-clientes.md) | Hecha |
-| 1 | [002 – Sesiones y terapias elegidas](specs/002-sesiones.md) | Hecha |
-| 2 | [003 – Admin simple (navegación y pantalla de inicio)](specs/003-admin-simple.md) | Hecha |
-| 2 | [004 – Importar clientes existentes](specs/004-importar-clientes.md) | Hecha (falta planilla real) |
-| 2 | [005 – Formularios propios, satisfacción y WhatsApp](specs/005-formularios-whatsapp.md) | Hecha (falta configurar el correo en Hostinger) |
-| 3 | API de WhatsApp Business (envíos automáticos) | Pendiente de spec |
-| 3 | Cursos online | Pendiente de spec |
+| Fase | Spec                                                                                    | Estado                                          |
+| ---- | --------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 0    | [000 – Limpieza y simplificación](specs/000-limpieza.md)                                | Hecha (faltan fotos y tests)                    |
+| 1    | [001 – Clientes](specs/001-clientes.md)                                                 | Hecha                                           |
+| 1    | [002 – Sesiones y terapias elegidas](specs/002-sesiones.md)                             | Hecha                                           |
+| 2    | [003 – Admin simple (navegación y pantalla de inicio)](specs/003-admin-simple.md)       | Hecha                                           |
+| 2    | [004 – Importar clientes existentes](specs/004-importar-clientes.md)                    | Hecha (falta planilla real)                     |
+| 2    | [005 – Formularios propios, satisfacción y WhatsApp](specs/005-formularios-whatsapp.md) | Hecha (falta configurar el correo en Hostinger) |
+| 2    | [008 – Limpieza del sitio público](specs/008-limpieza-sitio-publico.md)                 | Hecha (fases 1–5)                               |
+| 2    | [009 – Nuevo estilo y estructura del admin](specs/009-estilo-y-estructura-admin.md)     | Spec escrita                                    |
+| 3    | API de WhatsApp Business (envíos automáticos)                                           | Pendiente de spec                               |
+| 3    | Cursos online                                                                           | Pendiente de spec                               |
 
 ### Preguntas a responder antes de especificar la fase 3
 
 **Cursos online**
+
 - ¿Se venden o son gratis? ¿Con qué medio de pago (Mercado Pago, transferencia)?
 - ¿Dónde se alojan los videos (YouTube no listado, Vimeo, plataforma tipo Hotmart)? Recomendación inicial: **no** construir una plataforma de cursos propia; usar una existente y enlazarla desde el sitio.
 - ¿Los alumnos son los mismos clientes? (si sí, se vinculan a la tabla `clients`).

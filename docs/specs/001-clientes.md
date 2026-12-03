@@ -47,17 +47,20 @@ create index clients_city_idx on public.clients (city);
 ## UX
 
 **Lista** `/admin/clientes`
+
 - Buscador arriba. Botón grande "+ Nuevo cliente".
 - Cada fila: nombre, ciudad, última sesión ("hace 3 semanas"), terapia más frecuente (de spec 002).
 - Filtros simples: ciudad, activos / archivados.
 
 **Alta / edición**
+
 - Obligatorio solo **nombre**. Visibles de entrada: nombre, teléfono, ciudad, cómo te conoció.
 - "Más datos" (plegado): email, barrio, fecha de nacimiento, quién lo recomendó, notas, primera visita.
 - Checkbox "El cliente aceptó que guarde sus datos" → setea `consent_at`.
 - Botón de teléfono → abre WhatsApp (`https://wa.me/<numero>`).
 
 **Ficha** `/admin/clientes/[id]`
+
 - Datos + historial de sesiones (spec 002) + botón "Registrar sesión".
 
 ## Privacidad

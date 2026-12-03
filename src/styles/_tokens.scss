@@ -1,11 +1,16 @@
 $color-ink: #222222;
 $color-body: #444444;
-$color-muted: #777777;
+$color-muted: #6e6e6e; // ≥4.7:1 on every light background (WCAG AA)
 $color-soft: #f6f9fe;
 $color-footer-soft: #f1f6fe;
 $color-surface: #ffffff;
 $color-accent: #ff7453;
 $color-accent-strong: #ff8466;
+// Coral for text on light backgrounds: ≥4.78:1 on white and the light grays (WCAG AA). The bright
+// $color-accent stays for backgrounds, decoration and text over dark photos.
+$color-accent-text: #bf4327;
+// Text on coral buttons: $color-ink is 5.96:1 on $color-accent (white was 2.66:1, below AA).
+$color-on-accent: $color-ink;
 $color-blue-hover: #0d58ba;
 $color-label: #f7f7f7;
 $color-border: #d4e5fc;

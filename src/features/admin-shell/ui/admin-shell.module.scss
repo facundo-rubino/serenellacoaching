@@ -1,0 +1,168 @@
+@use "admin-tokens" as *;
+
+$tab-bar-height: 68px;
+
+.shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100dvh;
+  align-content: start;
+  gap: $space-6;
+  overflow-y: auto;
+  border-right: 1px solid $color-line;
+  background: $color-surface;
+  padding: $space-6 $space-4;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding-inline: $space-2;
+
+  > span {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: $radius-3;
+    background: $color-accent;
+    color: $color-on-accent;
+    font-size: $fs-lg;
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: $fs-lg;
+  }
+}
+
+.sidebarNav,
+.tabBar {
+  svg {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.sidebarNav {
+  display: grid;
+  gap: $space-1;
+
+  a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: $space-3;
+    border-radius: $radius-3;
+    color: $color-body;
+    font-weight: 500;
+    padding-inline: $space-3;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: $color-soft;
+    }
+  }
+
+  .active,
+  .active:hover {
+    background: $color-accent-soft;
+    color: $color-ink;
+    font-weight: 700;
+
+    svg {
+      color: $color-accent;
+    }
+  }
+}
+
+.main {
+  display: grid;
+  width: min(100%, 1440px);
+  min-width: 0;
+  align-content: start;
+  gap: $space-6;
+  margin-inline: auto;
+  padding: $space-8;
+}
+
+.tabBar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .main {
+    padding: $space-5 $space-4;
+    padding-bottom: calc(#{$tab-bar-height} + #{$space-8} + env(safe-area-inset-bottom));
+  }
+
+  .tabBar {
+    position: fixed;
+    right: $space-4;
+    bottom: calc(#{$space-3} + env(safe-area-inset-bottom));
+    left: $space-4;
+    z-index: 70;
+    display: grid;
+    max-width: 420px;
+    height: $tab-bar-height;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: $space-1;
+    margin-inline: auto;
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    background: $color-surface;
+    box-shadow: $shadow-float;
+    padding: $space-2;
+
+    a {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 2px;
+      border-radius: $radius-pill;
+      color: $color-muted;
+      font-size: $fs-xs;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .active {
+      background: $color-accent-soft;
+      color: $color-ink;
+      font-weight: 700;
+
+      svg {
+        color: $color-accent;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebarNav a {
+    transition: none;
+  }
+}

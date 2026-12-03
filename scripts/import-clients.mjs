@@ -60,14 +60,20 @@ export function parseCsv(text) {
 
   const [header, ...body] = rows;
   const keys = (header ?? []).map((name) => stripAccents(name).trim().toLowerCase());
-  return body.map((cells) => Object.fromEntries(keys.map((key, index) => [key, clean(cells[index])])));
+  return body.map((cells) =>
+    Object.fromEntries(keys.map((key, index) => [key, clean(cells[index])])),
+  );
 }
 
 export function titleCase(value) {
   return clean(value)
     .toLowerCase()
     .split(" ")
-    .map((word, index) => (index > 0 && LOWER_WORDS.has(stripAccents(word)) ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+    .map((word, index) =>
+      index > 0 && LOWER_WORDS.has(stripAccents(word))
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1),
+    )
     .join(" ");
 }
 
@@ -88,7 +94,11 @@ export function makePlaceNormalizer(existing = []) {
     if (!place) return null;
     const key = nameKey(place);
     const known = canonical.get(key);
-    if (!known || (stripAccents(known) === known && place !== known && stripAccents(place) !== place)) canonical.set(key, place);
+    if (
+      !known ||
+      (stripAccents(known) === known && place !== known && stripAccents(place) !== place)
+    )
+      canonical.set(key, place);
     return canonical.get(key);
   };
 }
@@ -98,7 +108,11 @@ export function parseDate(value) {
   if (!text) return null;
   const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   const local = text.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/);
-  const [y, m, d] = iso ? iso.slice(1) : local ? [local[3].length === 2 ? `20${local[3]}` : local[3], local[2], local[1]] : [];
+  const [y, m, d] = iso
+    ? iso.slice(1)
+    : local
+      ? [local[3].length === 2 ? `20${local[3]}` : local[3], local[2], local[1]]
+      : [];
   if (!y) return undefined;
   const date = new Date(Date.UTC(+y, +m - 1, +d));
   return date.getUTCFullYear() === +y && date.getUTCMonth() === +m - 1 && date.getUTCDate() === +d
@@ -108,7 +122,9 @@ export function parseDate(value) {
 
 /** Devuelve { toInsert, duplicates, errors } sin tocar la base. */
 export function planImport(rows, existingClients, therapies, existingPlaces = []) {
-  const byPhone = new Map(existingClients.filter((c) => phoneKey(c.phone)).map((c) => [phoneKey(c.phone), c.full_name]));
+  const byPhone = new Map(
+    existingClients.filter((c) => phoneKey(c.phone)).map((c) => [phoneKey(c.phone), c.full_name]),
+  );
   const byName = new Map(existingClients.map((c) => [nameKey(c.full_name), c.full_name]));
   const therapyByName = new Map(therapies.map((t) => [nameKey(t.title), t]));
   const normalizePlace = makePlaceNormalizer(existingPlaces);
@@ -123,13 +139,20 @@ export function planImport(rows, existingClients, therapies, existingPlaces = []
 
     const phone = normalizePhone(row.telefono);
     const email = clean(row.email).toLowerCase() || null;
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) return errors.push({ line, name, message: `Email inválido: ${email}` });
+    if (email && !/^\S+@\S+\.\S+$/.test(email))
+      return errors.push({ line, name, message: `Email inválido: ${email}` });
 
     const firstVisit = parseDate(row.primera_visita);
-    if (firstVisit === undefined) return errors.push({ line, name, message: `Fecha inválida: ${row.primera_visita}` });
+    if (firstVisit === undefined)
+      return errors.push({ line, name, message: `Fecha inválida: ${row.primera_visita}` });
 
     const source = clean(row.como_me_conocio) ? SOURCES[nameKey(row.como_me_conocio)] : null;
-    if (clean(row.como_me_conocio) && !source) return errors.push({ line, name, message: `"Cómo me conoció" no reconocido: ${row.como_me_conocio}` });
+    if (clean(row.como_me_conocio) && !source)
+      return errors.push({
+        line,
+        name,
+        message: `"Cómo me conoció" no reconocido: ${row.como_me_conocio}`,
+      });
 
     const clash = (phoneKey(phone) && byPhone.get(phoneKey(phone))) || byName.get(nameKey(name));
     if (clash) return duplicates.push({ line, name, matches: clash });
@@ -141,7 +164,11 @@ export function planImport(rows, existingClients, therapies, existingPlaces = []
           .filter(Boolean)
           .map((label) => {
             const therapy = therapyByName.get(nameKey(label));
-            return { therapy_id: therapy?.id ?? null, therapy_label: therapy?.title ?? label, session_date: firstVisit };
+            return {
+              therapy_id: therapy?.id ?? null,
+              therapy_label: therapy?.title ?? label,
+              session_date: firstVisit,
+            };
           })
       : [];
 
@@ -191,15 +218,25 @@ async function main() {
   for (const result of [clients, therapies]) if (result.error) throw result.error;
 
   const places = [...new Set(clients.data.flatMap((c) => [c.city, c.area]).filter(Boolean))];
-  const plan = planImport(parseCsv(readFileSync(file, "utf8")), clients.data, therapies.data, places);
+  const plan = planImport(
+    parseCsv(readFileSync(file, "utf8")),
+    clients.data,
+    therapies.data,
+    places,
+  );
   const sessionCount = plan.toInsert.reduce((sum, item) => sum + item.sessions.length, 0);
 
-  console.log(`${dryRun ? "[dry-run] " : ""}Altas: ${plan.toInsert.length} (${sessionCount} sesiones históricas)`);
-  for (const item of plan.toInsert) console.log(`  + ${item.client.full_name}${item.client.city ? ` · ${item.client.city}` : ""}`);
+  console.log(
+    `${dryRun ? "[dry-run] " : ""}Altas: ${plan.toInsert.length} (${sessionCount} sesiones históricas)`,
+  );
+  for (const item of plan.toInsert)
+    console.log(`  + ${item.client.full_name}${item.client.city ? ` · ${item.client.city}` : ""}`);
   console.log(`Duplicados (no se insertan): ${plan.duplicates.length}`);
-  for (const item of plan.duplicates) console.log(`  = línea ${item.line}: ${item.name} ya existe como "${item.matches}"`);
+  for (const item of plan.duplicates)
+    console.log(`  = línea ${item.line}: ${item.name} ya existe como "${item.matches}"`);
   console.log(`Errores: ${plan.errors.length}`);
-  for (const item of plan.errors) console.log(`  ! línea ${item.line}${item.name ? ` (${item.name})` : ""}: ${item.message}`);
+  for (const item of plan.errors)
+    console.log(`  ! línea ${item.line}${item.name ? ` (${item.name})` : ""}: ${item.message}`);
 
   if (dryRun) return console.log("\nNo se insertó nada.");
   if (plan.errors.length) {
@@ -208,7 +245,11 @@ async function main() {
   }
 
   for (const item of plan.toInsert) {
-    const { data, error } = await supabase.from("clients").insert(item.client).select("id").single();
+    const { data, error } = await supabase
+      .from("clients")
+      .insert(item.client)
+      .select("id")
+      .single();
     if (error) throw new Error(`Línea ${item.line}: ${error.message}`);
     if (item.sessions.length) {
       const { error: sessionError } = await supabase

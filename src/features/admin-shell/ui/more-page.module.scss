@@ -1,0 +1,161 @@
+@use "admin-tokens" as *;
+
+.page {
+  display: grid;
+  width: min(100%, 520px);
+  gap: $space-5;
+  margin-inline: auto;
+  padding-block: $space-2;
+
+  h1 {
+    font-size: $fs-2xl;
+  }
+}
+
+.card,
+.list {
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  list-style: none;
+  padding: $space-2;
+
+  a {
+    display: grid;
+    min-height: 56px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: $space-3;
+    border-radius: $radius-4;
+    color: $color-ink;
+    font-weight: 500;
+    padding: $space-2 $space-3;
+    text-decoration: none;
+
+    &:hover {
+      background: $color-soft;
+    }
+
+    > span:last-child {
+      color: $color-muted;
+      font-size: $fs-lg;
+    }
+  }
+}
+
+.icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: $radius-3;
+  background: $color-soft;
+  color: $color-accent;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.card {
+  display: grid;
+  gap: $space-4;
+  padding: $space-5;
+}
+
+.themePicker {
+  display: grid;
+  gap: $space-3;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+
+  legend {
+    margin-bottom: $space-3;
+    font-size: $fs-lg;
+    font-weight: 700;
+    padding: 0;
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $space-1;
+    border-radius: $radius-pill;
+    background: $color-soft;
+    padding: $space-1;
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    min-height: 44px;
+    place-items: center;
+    border-radius: $radius-pill;
+    color: $color-body;
+    cursor: pointer;
+    font-size: $fs-sm;
+    font-weight: 500;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label:has(input:checked) {
+    background: $color-surface;
+    box-shadow: $shadow-card;
+    color: $color-ink;
+    font-weight: 700;
+  }
+
+  label:has(input:focus-visible) {
+    outline: 3px solid $color-focus;
+    outline-offset: 2px;
+  }
+
+  small {
+    color: $color-muted;
+    font-size: $fs-sm;
+  }
+}
+
+.identity {
+  display: grid;
+  gap: 2px;
+
+  small {
+    color: $color-muted;
+    font-size: $fs-sm;
+    overflow-wrap: anywhere;
+  }
+}
+
+.signOut {
+  min-height: 48px;
+  border: 1px solid $color-line-strong;
+  border-radius: $radius-pill;
+  background: transparent;
+  color: $color-ink;
+  font-weight: 700;
+  padding-inline: $space-6;
+
+  &:hover {
+    background: $color-soft;
+  }
+}

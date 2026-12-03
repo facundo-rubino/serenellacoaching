@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { type NextRequest, NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/shared/supabase/server";
+import { getSiteUrl } from "@/shared/lib/site-url";
 
 // Detrás del proxy de Hostinger request.url es http://0.0.0.0:3000: se usa la URL pública del sitio.
 function baseUrl(request: NextRequest) {

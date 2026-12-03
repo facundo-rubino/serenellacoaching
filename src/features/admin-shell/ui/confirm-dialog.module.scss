@@ -1,0 +1,58 @@
+@use "admin-tokens" as *;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: $color-overlay;
+  padding: $space-5;
+}
+
+.dialog {
+  display: grid;
+  width: min(100%, 440px);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $space-4;
+  border-radius: $radius-card;
+  background: $color-surface;
+  box-shadow: $shadow-float;
+  padding: $space-6;
+
+  h2 {
+    margin-bottom: $space-2;
+    font-size: $fs-lg;
+  }
+
+  p {
+    color: $color-body;
+  }
+}
+
+.icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: $radius-pill;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
+  font-size: $fs-lg;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: $space-3;
+  margin-top: $space-2;
+}
+
+@media (max-width: 480px) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}

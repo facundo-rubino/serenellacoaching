@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getPublicContent } from "@/lib/content/public";
-import { routes } from "@/lib/routes";
-import { getSiteUrl } from "@/lib/supabase/config";
+import { getContentList } from "@/features/content";
+import { routes } from "@/shared/lib/routes";
+import { getSiteUrl } from "@/shared/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
-  const { courses, therapies } = await getPublicContent();
+  const [therapies, courses] = await Promise.all([
+    getContentList("therapy"),
+    getContentList("course"),
+  ]);
   const updatedAt = new Date();
   const paths = [
     routes.home,

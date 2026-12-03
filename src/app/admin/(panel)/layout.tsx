@@ -1,18 +1,10 @@
+import { AdminShell } from "@/features/admin-shell";
 import { requireAdmin } from "@/lib/admin/auth";
-import { signOutAdminAction } from "@/lib/admin/actions";
-import { AdminDashboardShell } from "../AdminDashboardShell";
 
-export default async function AdminPanelLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { profile, isOwner } = await requireAdmin();
+export default async function AdminPanelLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const { isOwner } = await requireAdmin();
 
-  return (
-    <AdminDashboardShell
-      email={profile.email}
-      displayName={profile.display_name}
-      signOutAction={signOutAdminAction}
-      isOwner={isOwner}
-    >
-      {children}
-    </AdminDashboardShell>
-  );
+  return <AdminShell isOwner={isOwner}>{children}</AdminShell>;
 }

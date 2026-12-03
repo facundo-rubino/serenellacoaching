@@ -13,7 +13,7 @@ import {
   upsertFaqAction,
 } from "@/lib/admin/actions";
 import type { AdminContentBlockRow, AdminContentItemRow, AdminFaqRow } from "@/lib/admin/types";
-import { AdminActionForm, AdminSubmitButton } from "../../AdminActionForm";
+import { AdminActionForm, AdminSubmitButton } from "@/features/admin-shell";
 import { DeleteButton, PanelSummary, VisibilitySelect } from "../AdminFields";
 import styles from "../../admin.module.scss";
 
@@ -47,7 +47,17 @@ function TechField({ isOwner, name, label, defaultValue, type = "text", wide }: 
   );
 }
 
-function ContentBlockForm({ block, itemId, position, isOwner }: { block?: AdminContentBlockRow; itemId: string; position: number; isOwner: boolean }) {
+function ContentBlockForm({
+  block,
+  itemId,
+  position,
+  isOwner,
+}: {
+  block?: AdminContentBlockRow;
+  itemId: string;
+  position: number;
+  isOwner: boolean;
+}) {
   return (
     <AdminActionForm
       action={upsertContentBlockAction}
@@ -77,13 +87,27 @@ function ContentBlockForm({ block, itemId, position, isOwner }: { block?: AdminC
         Qué se ve en la imagen
         <input name="image_alt" defaultValue={block?.image_alt ?? ""} />
       </label>
-      <TechField isOwner={isOwner} name="sort_order" label="Orden" type="number" defaultValue={block?.sort_order ?? position} />
+      <TechField
+        isOwner={isOwner}
+        name="sort_order"
+        label="Orden"
+        type="number"
+        defaultValue={block?.sort_order ?? position}
+      />
       <AdminSubmitButton>{block ? "Guardar" : "Agregar"}</AdminSubmitButton>
     </AdminActionForm>
   );
 }
 
-function ContentFields({ item, position, isOwner }: { item?: AdminContentItemRow; position: number; isOwner: boolean }) {
+function ContentFields({
+  item,
+  position,
+  isOwner,
+}: {
+  item?: AdminContentItemRow;
+  position: number;
+  isOwner: boolean;
+}) {
   return (
     <>
       {item ? <input type="hidden" name="id" value={item.id} /> : null}
@@ -116,9 +140,26 @@ function ContentFields({ item, position, isOwner }: { item?: AdminContentItemRow
         <input name="image_alt" defaultValue={item?.image_alt ?? ""} required />
       </label>
       <TechField isOwner={isOwner} name="slug" label="Slug" defaultValue={item?.slug ?? ""} />
-      <TechField isOwner={isOwner} name="sort_order" label="Orden" type="number" defaultValue={item?.sort_order ?? position} />
-      <TechField isOwner={isOwner} name="seo_title" label="SEO título" defaultValue={item?.seo_title ?? ""} />
-      <TechField isOwner={isOwner} name="seo_description" label="SEO descripción" defaultValue={item?.seo_description ?? ""} wide />
+      <TechField
+        isOwner={isOwner}
+        name="sort_order"
+        label="Orden"
+        type="number"
+        defaultValue={item?.sort_order ?? position}
+      />
+      <TechField
+        isOwner={isOwner}
+        name="seo_title"
+        label="SEO título"
+        defaultValue={item?.seo_title ?? ""}
+      />
+      <TechField
+        isOwner={isOwner}
+        name="seo_description"
+        label="SEO descripción"
+        defaultValue={item?.seo_description ?? ""}
+        wide
+      />
     </>
   );
 }
@@ -131,11 +172,17 @@ function ContentItemEditor({ item, isOwner }: { item: AdminContentItemRow; isOwn
           <strong>{item.title}</strong>
           <small>{item.type === "therapy" ? "Terapia" : "Curso"}</small>
         </span>
-        <span className={`${styles.statusBadge} ${item.status === "published" ? styles.statusPublished : styles.statusDraft}`}>
+        <span
+          className={`${styles.statusBadge} ${item.status === "published" ? styles.statusPublished : styles.statusDraft}`}
+        >
           {item.status === "published" ? "Visible" : "Oculto"}
         </span>
       </summary>
-      <AdminActionForm action={upsertContentItemAction} className={styles.editorForm} successMessage="Cambios guardados">
+      <AdminActionForm
+        action={upsertContentItemAction}
+        className={styles.editorForm}
+        successMessage="Cambios guardados"
+      >
         <ContentFields item={item} position={item.sort_order} isOwner={isOwner} />
         <AdminSubmitButton>Guardar cambios</AdminSubmitButton>
       </AdminActionForm>
@@ -143,7 +190,12 @@ function ContentItemEditor({ item, isOwner }: { item: AdminContentItemRow; isOwn
         <h4>Texto de la página</h4>
         {item.blocks.map((block) => (
           <div key={block.id} className={styles.blockRow}>
-            <ContentBlockForm block={block} itemId={item.id} position={block.sort_order} isOwner={isOwner} />
+            <ContentBlockForm
+              block={block}
+              itemId={item.id}
+              position={block.sort_order}
+              isOwner={isOwner}
+            />
             <AdminActionForm
               action={deleteContentBlockAction}
               successMessage="Párrafo eliminado"
@@ -168,7 +220,8 @@ function ContentItemEditor({ item, isOwner }: { item: AdminContentItemRow; isOwn
         pendingMessage="Eliminando..."
         confirmation={{
           title: `¿Eliminar “${item.title}”?`,
-          description: "Se borra con todo su texto. Si solo querés que no se vea, elegí “No, oculto”. No se puede deshacer.",
+          description:
+            "Se borra con todo su texto. Si solo querés que no se vea, elegí “No, oculto”. No se puede deshacer.",
           confirmLabel: "Sí, eliminar",
         }}
       >
@@ -179,7 +232,15 @@ function ContentItemEditor({ item, isOwner }: { item: AdminContentItemRow; isOwn
   );
 }
 
-function FaqForm({ item, position, isOwner }: { item?: AdminFaqRow; position: number; isOwner: boolean }) {
+function FaqForm({
+  item,
+  position,
+  isOwner,
+}: {
+  item?: AdminFaqRow;
+  position: number;
+  isOwner: boolean;
+}) {
   return (
     <AdminActionForm
       action={upsertFaqAction}
@@ -189,7 +250,13 @@ function FaqForm({ item, position, isOwner }: { item?: AdminFaqRow; position: nu
     >
       {item ? <input type="hidden" name="id" value={item.id} /> : null}
       <VisibilitySelect value={item?.status ?? "published"} />
-      <TechField isOwner={isOwner} name="sort_order" label="Orden" type="number" defaultValue={item?.sort_order ?? position} />
+      <TechField
+        isOwner={isOwner}
+        name="sort_order"
+        label="Orden"
+        type="number"
+        defaultValue={item?.sort_order ?? position}
+      />
       <label className={styles.wideField}>
         Pregunta
         <input name="question" defaultValue={item?.question ?? ""} required />
@@ -204,15 +271,34 @@ function FaqForm({ item, position, isOwner }: { item?: AdminFaqRow; position: nu
 }
 
 const whatsappAutomations = [
-  { name: "ficha_enabled", label: "Bienvenida con la ficha", help: "Cuando cargás un cliente nuevo que todavía no completó su ficha." },
-  { name: "encuesta_enabled", label: "Encuesta después de la sesión", help: "Al día siguiente, a las 10 de la mañana." },
-  { name: "acuse_enabled", label: "Respuesta automática a consultas del sitio", help: "Avisa que recibiste el mensaje (y por qué curso consultó)." },
-  { name: "alerta_enabled", label: "Avisarme si alguien pone 3 estrellas o menos", help: "Te llega a tu WhatsApp para que puedas escribirle." },
+  {
+    name: "ficha_enabled",
+    label: "Bienvenida con la ficha",
+    help: "Cuando cargás un cliente nuevo que todavía no completó su ficha.",
+  },
+  {
+    name: "encuesta_enabled",
+    label: "Encuesta después de la sesión",
+    help: "Al día siguiente, a las 10 de la mañana.",
+  },
+  {
+    name: "acuse_enabled",
+    label: "Respuesta automática a consultas del sitio",
+    help: "Avisa que recibiste el mensaje (y por qué curso consultó).",
+  },
+  {
+    name: "alerta_enabled",
+    label: "Avisarme si alguien pone 3 estrellas o menos",
+    help: "Te llega a tu WhatsApp para que puedas escribirle.",
+  },
 ] as const;
 
 export default async function AdminSitePage() {
   const { supabase, isOwner } = await requireAdmin();
-  const [data, whatsapp] = await Promise.all([getAdminSiteData(supabase), getWhatsappSettings(supabase)]);
+  const [data, whatsapp] = await Promise.all([
+    getAdminSiteData(supabase),
+    getWhatsappSettings(supabase),
+  ]);
 
   return (
     <>
@@ -235,7 +321,12 @@ export default async function AdminSitePage() {
               <small>Después vas a poder sumarle texto</small>
             </span>
           </summary>
-          <AdminActionForm action={upsertContentItemAction} className={styles.editorForm} successMessage="Agregado" resetOnSuccess>
+          <AdminActionForm
+            action={upsertContentItemAction}
+            className={styles.editorForm}
+            successMessage="Agregado"
+            resetOnSuccess
+          >
             <ContentFields position={data.contentItems.length} isOwner={isOwner} />
             <AdminSubmitButton>Agregar</AdminSubmitButton>
           </AdminActionForm>
@@ -266,9 +357,16 @@ export default async function AdminSitePage() {
       </details>
 
       <details className={styles.panel}>
-        <PanelSummary title="Mis datos de contacto" description="Email, teléfono y dirección que se ven en el sitio" />
+        <PanelSummary
+          title="Mis datos de contacto"
+          description="Email, teléfono y dirección que se ven en el sitio"
+        />
         {data.contact ? (
-          <AdminActionForm action={updateContactSettingsAction} className={styles.editorForm} successMessage="Datos de contacto guardados">
+          <AdminActionForm
+            action={updateContactSettingsAction}
+            className={styles.editorForm}
+            successMessage="Datos de contacto guardados"
+          >
             <label>
               Email
               <input name="email" type="email" defaultValue={data.contact.email} required />
@@ -281,22 +379,47 @@ export default async function AdminSitePage() {
               Dirección
               <input name="address" defaultValue={data.contact.address} required />
             </label>
-            <TechField isOwner={isOwner} name="map_embed_url" label="Mapa embed" defaultValue={data.contact.map_embed_url} wide />
-            <TechField isOwner={isOwner} name="form_url" label="Formulario" defaultValue={data.contact.form_url} wide />
+            <TechField
+              isOwner={isOwner}
+              name="map_embed_url"
+              label="Mapa embed"
+              defaultValue={data.contact.map_embed_url}
+              wide
+            />
+            <TechField
+              isOwner={isOwner}
+              name="form_url"
+              label="Formulario"
+              defaultValue={data.contact.form_url}
+              wide
+            />
             <AdminSubmitButton>Guardar</AdminSubmitButton>
           </AdminActionForm>
         ) : null}
       </details>
 
       <details className={styles.panel}>
-        <PanelSummary title="Mensajes automáticos de WhatsApp" description="Qué se manda solo desde tu número" />
+        <PanelSummary
+          title="Mensajes automáticos de WhatsApp"
+          description="Qué se manda solo desde tu número"
+        />
         {!whatsappConfigured() ? (
-          <p>Todavía no está conectado a WhatsApp. Lo que actives acá empieza a salir cuando Facundo termine la conexión.</p>
+          <p>
+            Todavía no está conectado a WhatsApp. Lo que actives acá empieza a salir cuando Facundo
+            termine la conexión.
+          </p>
         ) : null}
         {whatsapp ? (
-          <AdminActionForm action={updateWhatsappSettingsAction} className={styles.editorForm} successMessage="Mensajes automáticos guardados">
+          <AdminActionForm
+            action={updateWhatsappSettingsAction}
+            className={styles.editorForm}
+            successMessage="Mensajes automáticos guardados"
+          >
             {whatsappAutomations.map((automation) => (
-              <label key={automation.name} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+              <label
+                key={automation.name}
+                style={{ display: "flex", alignItems: "flex-start", gap: 10 }}
+              >
                 <input
                   name={automation.name}
                   type="checkbox"
@@ -312,7 +435,13 @@ export default async function AdminSitePage() {
             ))}
             <label>
               Tu WhatsApp para los avisos
-              <input name="alert_phone" type="tel" inputMode="tel" defaultValue={whatsapp.alert_phone ?? ""} placeholder="099 123 456" />
+              <input
+                name="alert_phone"
+                type="tel"
+                inputMode="tel"
+                defaultValue={whatsapp.alert_phone ?? ""}
+                placeholder="099 123 456"
+              />
             </label>
             <AdminSubmitButton>Guardar</AdminSubmitButton>
           </AdminActionForm>

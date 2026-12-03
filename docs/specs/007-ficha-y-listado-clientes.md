@@ -6,14 +6,14 @@
 
 Hallazgos:
 
-| Dato | Completo | Comentario |
-|---|---|---|
-| Nombre, email, país, fecha de venta, transacción | 100 % | Base mínima confiable. El **email** es el identificador real (no el teléfono). |
-| Teléfono | 39 % | Sin código de área separado; formato internacional mezclado. |
-| Estado/provincia | 37 % | Ciudad/dirección/CP ~19 %. |
-| Documento (cédula) | 26 % | No lo necesitamos. |
-| Origen (campaña de anuncio: `fbk`, `msjIG`, `img35Esp`…) | 15 % | Útil para saber qué anuncio trae clientes. |
-| Instagram, barrio, clave, origen de checkout | 0 % | Vacías. |
+| Dato                                                     | Completo | Comentario                                                                     |
+| -------------------------------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| Nombre, email, país, fecha de venta, transacción         | 100 %    | Base mínima confiable. El **email** es el identificador real (no el teléfono). |
+| Teléfono                                                 | 39 %     | Sin código de área separado; formato internacional mezclado.                   |
+| Estado/provincia                                         | 37 %     | Ciudad/dirección/CP ~19 %.                                                     |
+| Documento (cédula)                                       | 26 %     | No lo necesitamos.                                                             |
+| Origen (campaña de anuncio: `fbk`, `msjIG`, `img35Esp`…) | 15 %     | Útil para saber qué anuncio trae clientes.                                     |
+| Instagram, barrio, clave, origen de checkout             | 0 %      | Vacías.                                                                        |
 
 - **Clientes internacionales**: México 40, España 29, EE.UU. 28, Colombia 10, Chile 8… Uruguay casi no aparece. Hoy `clients.country` tiene default `'UY'` y `area`/`city` pensados para local → no sirve para esta base.
 - **Compras repetidas**: 2 emails compraron más de una vez → la persona y la compra tienen que ser cosas separadas.
@@ -74,12 +74,14 @@ Vista `client_summary` (ya existe) se extiende con: `purchases_count`, `total_us
 ## UX
 
 **Listado** (mobile first, una tarea: encontrar a alguien o un grupo):
+
 - Buscador por nombre/email/teléfono.
 - Cada fila: nombre, bandera/país, "última vez hace X", chip "Sesión pendiente" si pagó y no se hizo.
-- Filtros simples con palabras de ella: *País*, *Cómo llegó*, *Sesión pendiente*, *No viene hace más de 3 meses*, *Etiqueta*.
+- Filtros simples con palabras de ella: _País_, _Cómo llegó_, _Sesión pendiente_, _No viene hace más de 3 meses_, _Etiqueta_.
 - Botón "Copiar emails" / "Exportar" del grupo filtrado (solo los que aceptaron novedades).
 
 **Ficha** (secciones plegables):
+
 1. Datos de contacto (botones WhatsApp / email).
 2. Historial: compras y sesiones en una sola línea de tiempo; en compras sin sesión, botón "Marcar sesión hecha".
 3. Cómo llegó y campaña.

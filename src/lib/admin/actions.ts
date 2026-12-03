@@ -1,15 +1,21 @@
 "use server";
 
 import { randomUUID } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
-import { requireSupabaseServerClient } from "@/lib/supabase/server";
-import { getSiteUrl } from "@/lib/supabase/config";
-import { sendEmail } from "@/lib/email";
-import { intakeMessage, surveyMessage } from "@/lib/admin/messages";
+import { requireSupabaseServerClient } from "@/shared/supabase/server";
+import { allCacheTags, type CacheTag, cacheTags } from "@/shared/lib/cache";
+import {
+  externalUrlSchema,
+  imageSrcSchema,
+  linkHrefSchema,
+  mapEmbedUrlSchema,
+  optional,
+} from "@/shared/lib/safe-url";
+import { getSiteUrl } from "@/shared/lib/site-url";
 
 export type ActionState = {
   error?: string;
@@ -25,12 +31,10 @@ export type MfaEnrollState = ActionState & {
 const statusSchema = z.enum(["draft", "published"]);
 const contentTypeSchema = z.enum(["therapy", "course"]);
 const blockTypeSchema = z.enum(["paragraph", "heading", "image"]);
-const webUrlSchema = z.string().url().refine((value) => /^https?:\/\//.test(value), "La URL debe usar HTTP o HTTPS.");
-const internalOrWebUrlSchema = z.string().min(1).refine(
-  (value) => value.startsWith("/") || webUrlSchema.safeParse(value).success,
-  "Ingresá una ruta interna o una URL HTTP/HTTPS.",
-);
-const analyticsIdSchema = z.string().regex(/^G-[A-Z0-9]+$/).nullable();
+const analyticsIdSchema = z
+  .string()
+  .regex(/^G-[A-Z0-9]+$/)
+  .nullable();
 
 function formString(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -62,24 +66,24 @@ function slugify(value: string) {
     .slice(0, 80);
 }
 
-function revalidatePublicPaths() {
-  revalidatePath("/");
-  revalidatePath("/terapias");
-  revalidatePath("/cursos");
-  revalidatePath("/sobre-mi");
-  revalidatePath("/contacto");
-  revalidatePath("/terapias/[slug]", "page");
-  revalidatePath("/cursos/[slug]", "page");
+/** Expires the public site's cached copy of what was just edited (read-your-own-writes). */
+function expirePublicContent(...tags: CacheTag[]) {
+  for (const tag of tags) updateTag(tag);
 }
 
 function safeMessage(error: unknown) {
+  // A ZodError's message is a JSON dump; show the first human-readable issue instead.
+  if (error instanceof z.ZodError) return error.issues[0]?.message ?? "Revisá los datos.";
   return error instanceof Error ? error.message : "No se pudo completar la acción.";
 }
 
 export async function loginAdminWithGoogleAction() {
   const supabase = await requireSupabaseServerClient();
   const requestHeaders = await headers();
-  const origin = process.env.NODE_ENV === "production" ? getSiteUrl() : (requestHeaders.get("origin") ?? getSiteUrl());
+  const origin =
+    process.env.NODE_ENV === "production"
+      ? getSiteUrl()
+      : (requestHeaders.get("origin") ?? getSiteUrl());
   const redirectTo = new URL("/admin/auth/callback", origin).toString();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -104,7 +108,10 @@ export async function signOutAdminAction() {
   redirect("/admin/login");
 }
 
-export async function startMfaEnrollmentAction(state: MfaEnrollState, formData: FormData): Promise<MfaEnrollState> {
+export async function startMfaEnrollmentAction(
+  state: MfaEnrollState,
+  formData: FormData,
+): Promise<MfaEnrollState> {
   void state;
   void formData;
 
@@ -138,10 +145,16 @@ export async function startMfaEnrollmentAction(state: MfaEnrollState, formData: 
   };
 }
 
-export async function verifyMfaEnrollmentAction(_: ActionState, formData: FormData): Promise<ActionState> {
+export async function verifyMfaEnrollmentAction(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const { supabase } = await requireAdmin({ requireMfa: false });
   const factorId = z.string().uuid().safeParse(formString(formData, "factorId"));
-  const code = z.string().regex(/^\d{6}$/).safeParse(formString(formData, "code"));
+  const code = z
+    .string()
+    .regex(/^\d{6}$/)
+    .safeParse(formString(formData, "code"));
 
   if (!factorId.success || !code.success) {
     return { error: "Ingresá el código de 6 dígitos." };
@@ -159,9 +172,15 @@ export async function verifyMfaEnrollmentAction(_: ActionState, formData: FormDa
   redirect("/admin");
 }
 
-export async function verifyMfaChallengeAction(_: ActionState, formData: FormData): Promise<ActionState> {
+export async function verifyMfaChallengeAction(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const { supabase } = await requireAdmin({ requireMfa: false });
-  const code = z.string().regex(/^\d{6}$/).safeParse(formString(formData, "code"));
+  const code = z
+    .string()
+    .regex(/^\d{6}$/)
+    .safeParse(formString(formData, "code"));
 
   if (!code.success) {
     return { error: "Ingresá el código de 6 dígitos." };
@@ -195,9 +214,9 @@ export async function updateSiteSettingsAction(formData: FormData) {
       title: z.string().min(1),
       description: z.string().min(1),
       analytics_id: analyticsIdSchema,
-      metadata_base: webUrlSchema,
-      logo_url: internalOrWebUrlSchema,
-      favicon_url: internalOrWebUrlSchema,
+      metadata_base: externalUrlSchema,
+      logo_url: imageSrcSchema,
+      favicon_url: imageSrcSchema,
     })
     .parse({
       id: true,
@@ -212,7 +231,7 @@ export async function updateSiteSettingsAction(formData: FormData) {
 
   const { error } = await supabase.from("site_settings").upsert(payload);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.site);
 }
 
 export async function updateContactSettingsAction(formData: FormData) {
@@ -223,8 +242,8 @@ export async function updateContactSettingsAction(formData: FormData) {
       email: z.string().email(),
       phone: z.string().min(1),
       address: z.string().min(1),
-      map_embed_url: webUrlSchema,
-      form_url: webUrlSchema,
+      map_embed_url: mapEmbedUrlSchema,
+      form_url: externalUrlSchema,
     })
     .parse({
       id: true,
@@ -237,7 +256,7 @@ export async function updateContactSettingsAction(formData: FormData) {
 
   const { error } = await supabase.from("contact_settings").upsert(payload);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.contact);
 }
 
 export async function upsertNavigationItemAction(formData: FormData) {
@@ -245,14 +264,16 @@ export async function upsertNavigationItemAction(formData: FormData) {
   const id = optionalUuid(formData);
   const payload = {
     label: z.string().min(1).parse(formString(formData, "label")),
-    href: internalOrWebUrlSchema.parse(formString(formData, "href")),
+    href: linkHrefSchema.parse(formString(formData, "href")),
     status: statusSchema.parse(formString(formData, "status") || "draft"),
     sort_order: formInteger(formData, "sort_order"),
   };
-  const query = id ? supabase.from("navigation_items").update(payload).eq("id", id) : supabase.from("navigation_items").insert(payload);
+  const query = id
+    ? supabase.from("navigation_items").update(payload).eq("id", id)
+    : supabase.from("navigation_items").insert(payload);
   const { error } = await query;
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.navigation);
 }
 
 export async function deleteNavigationItemAction(formData: FormData) {
@@ -260,7 +281,7 @@ export async function deleteNavigationItemAction(formData: FormData) {
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("navigation_items").delete().eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.navigation);
 }
 
 export async function upsertSocialLinkAction(formData: FormData) {
@@ -268,14 +289,16 @@ export async function upsertSocialLinkAction(formData: FormData) {
   const id = optionalUuid(formData);
   const payload = {
     label: z.string().min(1).parse(formString(formData, "label")),
-    href: webUrlSchema.parse(formString(formData, "href")),
+    href: externalUrlSchema.parse(formString(formData, "href")),
     status: statusSchema.parse(formString(formData, "status") || "draft"),
     sort_order: formInteger(formData, "sort_order"),
   };
-  const query = id ? supabase.from("social_links").update(payload).eq("id", id) : supabase.from("social_links").insert(payload);
+  const query = id
+    ? supabase.from("social_links").update(payload).eq("id", id)
+    : supabase.from("social_links").insert(payload);
   const { error } = await query;
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.contact);
 }
 
 export async function deleteSocialLinkAction(formData: FormData) {
@@ -283,7 +306,7 @@ export async function deleteSocialLinkAction(formData: FormData) {
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("social_links").delete().eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.contact);
 }
 
 export async function upsertContentItemAction(formData: FormData) {
@@ -297,17 +320,19 @@ export async function upsertContentItemAction(formData: FormData) {
     title,
     summary: z.string().min(1).parse(formString(formData, "summary")),
     meta: nullableFormString(formData, "meta"),
-    image_url: z.string().min(1).parse(formString(formData, "image_url")),
+    image_url: imageSrcSchema.parse(formString(formData, "image_url")),
     image_alt: z.string().min(1).parse(formString(formData, "image_alt")),
     status: statusSchema.parse(formString(formData, "status") || "draft"),
     sort_order: formInteger(formData, "sort_order"),
     seo_title: nullableFormString(formData, "seo_title"),
     seo_description: nullableFormString(formData, "seo_description"),
   };
-  const query = id ? supabase.from("content_items").update(payload).eq("id", id) : supabase.from("content_items").insert(payload);
+  const query = id
+    ? supabase.from("content_items").update(payload).eq("id", id)
+    : supabase.from("content_items").insert(payload);
   const { error } = await query;
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.content);
 }
 
 export async function deleteContentItemAction(formData: FormData) {
@@ -315,7 +340,7 @@ export async function deleteContentItemAction(formData: FormData) {
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("content_items").delete().eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.content);
 }
 
 export async function upsertContentBlockAction(formData: FormData) {
@@ -325,14 +350,16 @@ export async function upsertContentBlockAction(formData: FormData) {
     item_id: z.string().uuid().parse(formString(formData, "item_id")),
     block_type: blockTypeSchema.parse(formString(formData, "block_type")),
     content: formString(formData, "content"),
-    image_url: nullableFormString(formData, "image_url"),
+    image_url: optional(imageSrcSchema).parse(nullableFormString(formData, "image_url")),
     image_alt: nullableFormString(formData, "image_alt"),
     sort_order: formInteger(formData, "sort_order"),
   };
-  const query = id ? supabase.from("content_blocks").update(payload).eq("id", id) : supabase.from("content_blocks").insert(payload);
+  const query = id
+    ? supabase.from("content_blocks").update(payload).eq("id", id)
+    : supabase.from("content_blocks").insert(payload);
   const { error } = await query;
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.content);
 }
 
 export async function deleteContentBlockAction(formData: FormData) {
@@ -340,7 +367,7 @@ export async function deleteContentBlockAction(formData: FormData) {
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("content_blocks").delete().eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.content);
 }
 
 export async function upsertFaqAction(formData: FormData) {
@@ -352,10 +379,12 @@ export async function upsertFaqAction(formData: FormData) {
     status: statusSchema.parse(formString(formData, "status") || "draft"),
     sort_order: formInteger(formData, "sort_order"),
   };
-  const query = id ? supabase.from("faq_items").update(payload).eq("id", id) : supabase.from("faq_items").insert(payload);
+  const query = id
+    ? supabase.from("faq_items").update(payload).eq("id", id)
+    : supabase.from("faq_items").insert(payload);
   const { error } = await query;
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.faq);
 }
 
 export async function deleteFaqAction(formData: FormData) {
@@ -363,7 +392,7 @@ export async function deleteFaqAction(formData: FormData) {
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("faq_items").delete().eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.faq);
 }
 
 export async function upsertPageSectionAction(formData: FormData) {
@@ -374,16 +403,16 @@ export async function upsertPageSectionAction(formData: FormData) {
     title: nullableFormString(formData, "title"),
     accent: nullableFormString(formData, "accent"),
     body: nullableFormString(formData, "body"),
-    image_url: nullableFormString(formData, "image_url"),
+    image_url: optional(imageSrcSchema).parse(nullableFormString(formData, "image_url")),
     image_alt: nullableFormString(formData, "image_alt"),
     cta_label: nullableFormString(formData, "cta_label"),
-    cta_href: nullableFormString(formData, "cta_href"),
+    cta_href: optional(linkHrefSchema).parse(nullableFormString(formData, "cta_href")),
     status: statusSchema.parse(formString(formData, "status") || "draft"),
     sort_order: formInteger(formData, "sort_order"),
   };
   const { error } = await supabase.from("page_sections").update(payload).eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(cacheTags.pages);
 }
 
 export async function uploadMediaAction(formData: FormData) {
@@ -394,7 +423,13 @@ export async function uploadMediaAction(formData: FormData) {
     throw new Error("Seleccioná una imagen.");
   }
 
-  const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]);
+  const allowedImageTypes = new Set([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/svg+xml",
+  ]);
 
   if (!allowedImageTypes.has(file.type)) {
     throw new Error("El formato de imagen no está permitido.");
@@ -430,7 +465,7 @@ export async function uploadMediaAction(formData: FormData) {
   });
 
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(...allCacheTags);
 }
 
 export async function updateMediaAssetAction(formData: FormData) {
@@ -443,7 +478,7 @@ export async function updateMediaAssetAction(formData: FormData) {
   };
   const { error } = await supabase.from("media_assets").update(payload).eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(...allCacheTags);
 }
 
 export async function deleteMediaAssetAction(formData: FormData) {
@@ -456,7 +491,7 @@ export async function deleteMediaAssetAction(formData: FormData) {
 
   const { error } = await supabase.from("media_assets").delete().eq("id", id);
   if (error) throw error;
-  revalidatePublicPaths();
+  expirePublicContent(...allCacheTags);
 }
 
 export async function runAdminAction(action: () => Promise<void>): Promise<ActionState> {
@@ -468,254 +503,12 @@ export async function runAdminAction(action: () => Promise<void>): Promise<Actio
   }
 }
 
-const referralSourceSchema = z
-  .enum(["recomendacion", "instagram", "facebook", "google", "sitio_web", "hotmart", "anuncio", "otro"])
-  .nullable();
-const optionalDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
-
-function clientPayload(formData: FormData) {
-  const email = nullableFormString(formData, "email");
-
-  return {
-    full_name: z.string().min(1, "Escribí el nombre.").parse(formString(formData, "full_name")),
-    phone: nullableFormString(formData, "phone"),
-    email: z.string().email("El email no parece válido.").nullable().parse(email),
-    city: nullableFormString(formData, "city"),
-    area: nullableFormString(formData, "area"),
-    birth_date: optionalDateSchema.parse(nullableFormString(formData, "birth_date")),
-    referral_source: referralSourceSchema.parse(nullableFormString(formData, "referral_source")),
-    referred_by: optionalUuid(formData, "referred_by"),
-    first_visit_date: optionalDateSchema.parse(nullableFormString(formData, "first_visit_date")),
-    notes: nullableFormString(formData, "notes"),
-    whatsapp_opt_out: formData.get("whatsapp_opt_out") === "on",
-    country: z.string().regex(/^[A-Z]{2}$/).nullable().parse(nullableFormString(formData, "country")),
-    region: nullableFormString(formData, "region"),
-    tags: parseTags(formString(formData, "tags")),
-  };
-}
-
-function parseTags(value: string) {
-  return [...new Set(value.split(/[,;]/).map((tag) => tag.trim().slice(0, 40)).filter(Boolean))].slice(0, 30);
-}
-
-// Aceptar guarda la fecha (la primera vez); destildar registra la baja, sin borrar el historial.
-function marketingFields(formData: FormData, current?: { marketing_consent_at: string | null; marketing_opt_out_at: string | null }) {
-  const now = new Date().toISOString();
-  const accepted = formData.get("marketing_consent") === "on";
-  const wasAccepted = Boolean(current?.marketing_consent_at && !current.marketing_opt_out_at);
-  if (accepted) {
-    return { marketing_consent_at: wasAccepted ? current!.marketing_consent_at : now, marketing_opt_out_at: null };
-  }
-  return { marketing_opt_out_at: wasAccepted ? now : (current?.marketing_opt_out_at ?? null) };
-}
-
-export async function createClientAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const consent = formData.get("consent") === "on";
-  const { data, error } = await supabase
-    .from("clients")
-    .insert({ ...clientPayload(formData), ...marketingFields(formData), consent_at: consent ? new Date().toISOString() : null })
-    .select("id")
-    .single<{ id: string }>();
-  if (error) throw error;
-  revalidatePath("/admin/clientes");
-  redirect(`/admin/clientes/${data.id}`);
-}
-
-export async function updateClientAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const consent = formData.get("consent") === "on";
-  const { data: current, error: readError } = await supabase
-    .from("clients")
-    .select("consent_at, marketing_consent_at, marketing_opt_out_at")
-    .eq("id", id)
-    .single<{ consent_at: string | null; marketing_consent_at: string | null; marketing_opt_out_at: string | null }>();
-  if (readError) throw readError;
-
-  const consentAt = consent ? (current.consent_at ?? new Date().toISOString()) : null;
-  const { error } = await supabase
-    .from("clients")
-    .update({ ...clientPayload(formData), ...marketingFields(formData, current), consent_at: consentAt })
-    .eq("id", id);
-  if (error) throw error;
-  revalidatePath("/admin/clientes");
-  revalidatePath(`/admin/clientes/${id}`);
-}
-
-export async function setClientArchivedAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const archive = formString(formData, "archive") === "true";
-  const { error } = await supabase
-    .from("clients")
-    .update({ archived_at: archive ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) throw error;
-  revalidatePath("/admin/clientes");
-  revalidatePath(`/admin/clientes/${id}`);
-}
-
-function sessionPayload(formData: FormData) {
-  const amount = nullableFormString(formData, "amount")?.replace(",", ".") ?? null;
-
-  return {
-    session_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elegí la fecha.").parse(formString(formData, "session_date")),
-    modality: z.enum(["presencial", "online"]).parse(formString(formData, "modality") || "presencial"),
-    amount: z.coerce.number().min(0, "El monto no puede ser negativo.").nullable().parse(amount),
-    paid: formData.get("paid") === "on",
-    notes: nullableFormString(formData, "notes"),
-  };
-}
-
-export async function createSessionAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const clientId = z.string().uuid("Elegí un cliente.").parse(formString(formData, "client_id"));
-  const therapyId = optionalUuid(formData, "therapy_id");
-  let therapyLabel = nullableFormString(formData, "therapy_label");
-
-  if (therapyId) {
-    const { data: therapy, error: therapyError } = await supabase
-      .from("content_items")
-      .select("title")
-      .eq("id", therapyId)
-      .eq("type", "therapy")
-      .single<{ title: string }>();
-    if (therapyError) throw new Error("Esa terapia no existe.");
-    therapyLabel = therapy.title;
-  } else if (!therapyLabel) {
-    throw new Error("Elegí la terapia.");
-  }
-
-  const { error } = await supabase
-    .from("client_sessions")
-    .insert({ client_id: clientId, therapy_id: therapyId, therapy_label: therapyLabel, ...sessionPayload(formData) });
-  if (error) throw error;
-  revalidatePath("/admin/clientes", "layout");
-}
-
-export async function markPurchaseSessionDoneAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const { data: purchase, error: readError } = await supabase
-    .from("client_purchases")
-    .select("client_id, product_label, session_id")
-    .eq("id", id)
-    .single<{ client_id: string; product_label: string; session_id: string | null }>();
-  if (readError) throw readError;
-  if (purchase.session_id) return;
-
-  const sessionId = randomUUID();
-  const { error } = await supabase.from("client_sessions").insert({
-    id: sessionId,
-    client_id: purchase.client_id,
-    therapy_label: purchase.product_label,
-    session_date: new Date().toISOString().slice(0, 10),
-    modality: "online",
-    paid: true,
-  });
-  if (error) throw error;
-  const { error: linkError } = await supabase.from("client_purchases").update({ session_id: sessionId }).eq("id", id);
-  if (linkError) {
-    await supabase.from("client_sessions").delete().eq("id", sessionId);
-    throw linkError;
-  }
-  revalidatePath("/admin/clientes", "layout");
-}
-
-export async function createSessionAndOpenClientAction(formData: FormData) {
-  await createSessionAction(formData);
-  redirect(`/admin/clientes/${formData.get("client_id")}`);
-}
-
-export async function deleteSessionAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const { error } = await supabase.from("client_sessions").delete().eq("id", id);
-  if (error) throw error;
-  revalidatePath("/admin/clientes", "layout");
-}
-
-export async function convertInquiryToClientAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const { data: inquiry, error: readError } = await supabase
-    .from("inquiries")
-    .select("full_name,phone,email,message,course_label,client_id")
-    .eq("id", id)
-    .single<{ full_name: string; phone: string | null; email: string | null; message: string | null; course_label: string | null; client_id: string | null }>();
-  if (readError) throw readError;
-  if (inquiry.client_id) redirect(`/admin/clientes/${inquiry.client_id}`);
-
-  const note = [inquiry.course_label ? `Consultó por ${inquiry.course_label}.` : null, inquiry.message].filter(Boolean).join("\n");
-  const { data: client, error } = await supabase
-    .from("clients")
-    .insert({
-      full_name: inquiry.full_name,
-      phone: inquiry.phone,
-      email: inquiry.email,
-      referral_source: "sitio_web",
-      notes: note || null,
-    })
-    .select("id")
-    .single<{ id: string }>();
-  if (error) throw error;
-
-  const { error: linkError } = await supabase
-    .from("inquiries")
-    .update({ client_id: client.id, handled_at: new Date().toISOString() })
-    .eq("id", id);
-  if (linkError) throw linkError;
-  revalidatePath("/admin", "layout");
-  redirect(`/admin/clientes/${client.id}`);
-}
-
-export async function setInquiryHandledAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const handled = formString(formData, "handled") !== "false";
-  const { error } = await supabase
-    .from("inquiries")
-    .update({ handled_at: handled ? new Date().toISOString() : null })
-    .eq("id", id);
-  if (error) throw error;
-  revalidatePath("/admin", "layout");
-}
-
-export async function emailClientLinkAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const kind = z.enum(["ficha", "encuesta"]).parse(formString(formData, "kind"));
-  const id = z.string().uuid().parse(formString(formData, "id"));
-
-  let person: { full_name: string; email: string | null } | null = null;
-  let text = "";
-  if (kind === "ficha") {
-    const { data } = await supabase.from("clients").select("full_name,email,intake_token").eq("id", id)
-      .maybeSingle<{ full_name: string; email: string | null; intake_token: string }>();
-    person = data;
-    if (data) text = intakeMessage(data.full_name, data.intake_token);
-  } else {
-    const { data } = await supabase.from("client_sessions").select("survey_token,clients(full_name,email)").eq("id", id)
-      .maybeSingle<{ survey_token: string; clients: { full_name: string; email: string | null } }>();
-    person = data?.clients ?? null;
-    if (data) text = surveyMessage(data.clients.full_name, data.survey_token);
-  }
-  if (!person) throw new Error("No encontré a esa persona.");
-  if (!person.email) throw new Error("Esta persona no tiene email cargado.");
-
-  const sent = await sendEmail({
-    to: person.email,
-    subject: kind === "ficha" ? "Tu ficha antes del encuentro" : "¿Cómo te sentiste?",
-    text,
-  });
-  if (!sent) throw new Error("No se pudo enviar el mail. Mandalo por WhatsApp.");
-}
-
 export async function updateWhatsappSettingsAction(formData: FormData) {
   const { supabase } = await requireAdmin();
   const checked = (key: string) => formData.get(key) === "on";
   const alertPhone = nullableFormString(formData, "alert_phone");
-  if (checked("alerta_enabled") && !alertPhone) throw new Error("Escribí tu WhatsApp para recibir los avisos.");
+  if (checked("alerta_enabled") && !alertPhone)
+    throw new Error("Escribí tu WhatsApp para recibir los avisos.");
 
   const { error } = await supabase
     .from("whatsapp_settings")

@@ -1,20 +1,40 @@
-// Tokens del admin. Usar siempre estos, nunca valores sueltos.
+// Tokens del admin (spec 009). Usar siempre estos, nunca valores sueltos.
+// Los colores son variables CSS: cada modo (claro / oscuro) las redefine en `admin-theme`,
+// así ningún componente sabe en qué modo está. El sitio público no usa este archivo.
+
+// Colores
+$color-bg: var(--admin-bg);
+$color-surface: var(--admin-card);
+$color-panel: var(--admin-soft);
+$color-soft: var(--admin-soft);
+$color-ink: var(--admin-text);
+$color-body: var(--admin-text-2);
+$color-text-soft: var(--admin-text-2);
+$color-muted: var(--admin-text-muted);
+$color-border: var(--admin-line);
+$color-line: var(--admin-line);
+$color-line-strong: var(--admin-line-strong);
+$color-accent: var(--admin-accent);
+$color-accent-strong: var(--admin-accent-strong);
+$color-accent-soft: var(--admin-accent-soft);
+$color-on-accent: var(--admin-on-accent);
+$color-focus: var(--admin-focus);
+$color-overlay: var(--admin-overlay);
+$color-header-glass: var(--admin-header-glass);
 // Estado
-$color-danger: #d34b3d;
-$color-danger-ink: #a7271d;
-$color-danger-soft: #fff0ec;
-$color-danger-soft-strong: #ffe7e1;
-$color-danger-line: #f2d7d2;
-$color-success: #35a66f;
-$color-success-ink: #27734b;
-$color-success-soft: #effaf4;
-$color-warning-ink: #956119;
-$color-warning-soft: #fff5e7;
-// Neutros
-$color-line: #e4ebf4;
-$color-line-strong: #cfdbea;
-$color-panel: #fcfdff;
-$color-text-soft: #566376;
+$color-danger: var(--admin-danger);
+$color-danger-ink: var(--admin-danger-ink);
+$color-danger-soft: var(--admin-danger-soft);
+$color-danger-soft-strong: var(--admin-danger-soft-strong);
+$color-danger-line: var(--admin-danger-line);
+$color-success: var(--admin-success);
+$color-success-ink: var(--admin-success-ink);
+$color-success-soft: var(--admin-success-soft);
+$color-warning-ink: var(--admin-warning-ink);
+$color-warning-soft: var(--admin-warning-soft);
+// Sombras (suaves: la profundidad la dan el fondo crema y las tarjetas)
+$shadow-card: var(--admin-shadow-card);
+$shadow-float: var(--admin-shadow-float);
 // Espaciado (grilla de 4)
 $space-1: 4px;
 $space-2: 8px;
@@ -27,15 +47,84 @@ $space-10: 40px;
 $space-12: 48px;
 // Radios
 $radius-1: 4px;
-$radius-2: 6px;
-$radius-3: 8px;
-$radius-4: 12px;
+$radius-2: 10px;
+$radius-3: 14px;
+$radius-4: 18px;
+$radius-card: 22px;
 $radius-pill: 999px;
-// Texto
+// Alturas
+$control-height: 48px;
+$button-main-height: 56px;
+// Texto (spec 009: títulos 26, secciones 18, texto 16, notas 12–14)
 $fs-xs: 0.75rem;
-$fs-sm: 0.85rem;
+$fs-sm: 0.875rem;
 $fs-md: 0.95rem;
 $fs-base: 1rem;
-$fs-lg: 1.15rem;
+$fs-lg: 1.125rem;
 $fs-xl: 1.3rem;
-$fs-2xl: 2rem;
+$fs-2xl: 1.625rem;
+
+// Valores de cada modo. Contraste AA verificado en los dos (spec 009, tabla de colores).
+@mixin admin-theme-light {
+  --admin-bg: #f8f4ee;
+  --admin-card: #ffffff;
+  --admin-soft: #f1ebe2;
+  --admin-text: #222222;
+  --admin-text-2: #555049;
+  --admin-text-muted: #6f6a62;
+  --admin-line: #e8e0d4;
+  --admin-line-strong: #d6cbbb;
+  --admin-accent: #ff7453;
+  --admin-accent-strong: #ff8466;
+  --admin-accent-soft: #ffe9e2;
+  --admin-on-accent: #1c1a17;
+  --admin-focus: rgb(255 116 83 / 35%);
+  --admin-overlay: rgb(28 26 23 / 55%);
+  --admin-header-glass: rgb(248 244 238 / 92%);
+  --admin-danger: #d34b3d;
+  --admin-danger-ink: #a7271d;
+  --admin-danger-soft: #fff0ec;
+  --admin-danger-soft-strong: #ffe7e1;
+  --admin-danger-line: #f2d7d2;
+  --admin-success: #35a66f;
+  --admin-success-ink: #27734b;
+  --admin-success-soft: #effaf4;
+  --admin-warning-ink: #956119;
+  --admin-warning-soft: #fff5e7;
+  --admin-shadow-card: 0 1px 2px rgb(60 45 30 / 4%);
+  --admin-shadow-float: 0 10px 30px rgb(60 45 30 / 14%);
+
+  color-scheme: light;
+}
+
+@mixin admin-theme-dark {
+  --admin-bg: #1c1a17;
+  --admin-card: #26231f;
+  --admin-soft: #2f2b26;
+  --admin-text: #f4efe8;
+  --admin-text-2: #cfc8bd;
+  --admin-text-muted: #9a9388;
+  --admin-line: #3a352f;
+  --admin-line-strong: #4a443c;
+  --admin-accent: #ff7453;
+  --admin-accent-strong: #ff8466;
+  --admin-accent-soft: #3b2a24;
+  --admin-on-accent: #1c1a17;
+  --admin-focus: rgb(255 116 83 / 45%);
+  --admin-overlay: rgb(0 0 0 / 65%);
+  --admin-header-glass: rgb(28 26 23 / 92%);
+  --admin-danger: #ff7a6b;
+  --admin-danger-ink: #ffb4aa;
+  --admin-danger-soft: #3a2420;
+  --admin-danger-soft-strong: #4a2a24;
+  --admin-danger-line: #5a3530;
+  --admin-success: #4cc38a;
+  --admin-success-ink: #7bd6a4;
+  --admin-success-soft: #1f2e26;
+  --admin-warning-ink: #f0c27a;
+  --admin-warning-soft: #322a1b;
+  --admin-shadow-card: none;
+  --admin-shadow-float: 0 10px 30px rgb(0 0 0 / 45%);
+
+  color-scheme: dark;
+}

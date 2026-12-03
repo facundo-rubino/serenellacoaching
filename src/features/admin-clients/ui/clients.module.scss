@@ -1,0 +1,189 @@
+@use "admin-tokens" as *;
+
+// List
+
+.headerActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+  margin-top: $space-2;
+}
+
+.search {
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+  padding: $space-4 $space-5;
+}
+
+.searchRow {
+  display: flex;
+  gap: $space-2;
+
+  input {
+    flex: 1;
+  }
+
+  button {
+    flex: 0 0 auto;
+  }
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+  margin-bottom: $space-4;
+}
+
+.copyEmails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+
+  small {
+    color: $color-body;
+    font-size: $fs-sm;
+  }
+}
+
+// Client file
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+
+  > div {
+    display: grid;
+    min-width: 0;
+    gap: $space-1;
+  }
+
+  h1 {
+    overflow-wrap: anywhere;
+  }
+}
+
+.bigAvatar {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  place-items: center;
+  border-radius: $radius-pill;
+  background: $color-accent-soft;
+  color: $color-ink;
+  font-size: $fs-2xl;
+  font-weight: 700;
+}
+
+.newSession {
+  border: 1px solid $color-line;
+  border-radius: $radius-4;
+  background: $color-soft;
+  padding: $space-2 $space-4 $space-4;
+
+  > summary {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    color: $color-ink;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  &:not([open]) {
+    padding-bottom: $space-2;
+  }
+}
+
+.sessionList {
+  display: grid;
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+
+.session {
+  display: grid;
+  gap: $space-3;
+  border-top: 1px solid $color-line;
+  padding-block: $space-4;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.sessionHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.sessionNotes {
+  border-left: 3px solid $color-line-strong;
+  color: $color-body;
+  padding-left: $space-3;
+  white-space: pre-wrap;
+}
+
+.sessionDelete {
+  justify-self: end;
+}
+
+// WhatsApp history
+
+.messages {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  list-style: none;
+  padding: 0;
+
+  li {
+    display: grid;
+    gap: $space-1;
+    border-radius: $radius-4;
+    background: $color-soft;
+    padding: $space-3 $space-4;
+  }
+
+  li[data-direction="in"] {
+    background: $color-accent-soft;
+  }
+
+  p {
+    color: $color-body;
+    white-space: pre-wrap;
+  }
+}
+
+.messageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-2;
+
+  small {
+    color: $color-muted;
+    font-size: $fs-sm;
+  }
+}
+
+.failed {
+  color: $color-danger-ink;
+  font-size: $fs-sm;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .headerActions,
+  .filterGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

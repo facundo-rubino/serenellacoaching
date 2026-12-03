@@ -29,7 +29,9 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
             La cuenta quedó registrada, pero todavía no tiene rol administrador.
           </p>
         ) : null}
-        {params.error === "oauth" ? <p className={styles.error}>No se pudo completar el acceso con Google.</p> : null}
+        {params.error === "oauth" ? (
+          <p className={styles.error}>No se pudo completar el acceso con Google.</p>
+        ) : null}
         {params.error === "google_required" ? (
           <p className={styles.error}>El panel solo admite cuentas autenticadas con Google.</p>
         ) : null}

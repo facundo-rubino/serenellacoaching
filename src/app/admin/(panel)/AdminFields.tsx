@@ -1,4 +1,4 @@
-import { AdminSubmitButton } from "../AdminActionForm";
+import { AdminSubmitButton } from "@/features/admin-shell";
 import styles from "../admin.module.scss";
 
 export function VisibilitySelect({ value }: { value: "draft" | "published" }) {
@@ -28,7 +28,9 @@ export function PanelSummary({ title, description }: { title: string; descriptio
         <strong>{title}</strong>
         <small>{description}</small>
       </span>
-      <span className={styles.summaryChevron} aria-hidden="true">⌄</span>
+      <span className={styles.summaryChevron} aria-hidden="true">
+        ⌄
+      </span>
     </summary>
   );
 }

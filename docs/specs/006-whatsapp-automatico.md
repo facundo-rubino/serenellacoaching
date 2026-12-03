@@ -15,15 +15,15 @@ Que los mensajes de rutina salgan solos desde el número de Serenella y que las 
 
 ## Automatizaciones elegidas (2026-11-29)
 
-| # | Disparador | Mensaje | Plantilla de Meta | Cuándo |
-| --- | --- | --- | --- | --- |
-| 1 | Alta de un cliente con WhatsApp y sin ficha | Bienvenida + link de ficha | `ficha_admision` (utility) | al momento |
-| 2 | Registro de una sesión (de hoy o de ayer) | Encuesta de satisfacción | `encuesta_sesion` (utility) | al día siguiente, 10:00 (Montevideo) |
-| 6 | Consulta de contacto del sitio con WhatsApp | Acuse de recibo | `acuse_consulta` (utility) | al momento |
-| 7 | Consulta por un curso con WhatsApp | Acuse + nombre del curso | `info_curso` (utility) | al momento |
-| 8 | Mensaje entrante de un cliente | Queda en su ficha | — (gratis) | al momento |
-| 9 | Mensaje entrante de un número desconocido | Entra como consulta "WhatsApp" | — (gratis) | al momento |
-| 10 | Opinión de 3★ o menos | Aviso a Serenella | `alerta_opinion` (utility) | al momento |
+| #   | Disparador                                  | Mensaje                        | Plantilla de Meta           | Cuándo                               |
+| --- | ------------------------------------------- | ------------------------------ | --------------------------- | ------------------------------------ |
+| 1   | Alta de un cliente con WhatsApp y sin ficha | Bienvenida + link de ficha     | `ficha_admision` (utility)  | al momento                           |
+| 2   | Registro de una sesión (de hoy o de ayer)   | Encuesta de satisfacción       | `encuesta_sesion` (utility) | al día siguiente, 10:00 (Montevideo) |
+| 6   | Consulta de contacto del sitio con WhatsApp | Acuse de recibo                | `acuse_consulta` (utility)  | al momento                           |
+| 7   | Consulta por un curso con WhatsApp          | Acuse + nombre del curso       | `info_curso` (utility)      | al momento                           |
+| 8   | Mensaje entrante de un cliente              | Queda en su ficha              | — (gratis)                  | al momento                           |
+| 9   | Mensaje entrante de un número desconocido   | Entra como consulta "WhatsApp" | — (gratis)                  | al momento                           |
+| 10  | Opinión de 3★ o menos                       | Aviso a Serenella              | `alerta_opinion` (utility)  | al momento                           |
 
 Quedan para más adelante: "¿Cómo seguiste?", recontacto automático, cumpleaños y resumen diario. Los recordatorios de turnos necesitan una agenda y van en otra spec.
 

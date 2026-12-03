@@ -13,7 +13,7 @@ import {
   upsertSocialLinkAction,
 } from "@/lib/admin/actions";
 import type { AdminLinkRow, AdminMediaAssetRow, AdminPageSectionRow } from "@/lib/admin/types";
-import { AdminActionForm, AdminSubmitButton } from "../../AdminActionForm";
+import { AdminActionForm, AdminSubmitButton } from "@/features/admin-shell";
 import { DeleteButton, PanelSummary, VisibilitySelect as StatusSelect } from "../AdminFields";
 import styles from "../../admin.module.scss";
 

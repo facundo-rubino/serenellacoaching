@@ -13,7 +13,13 @@ export function MfaChallengeForm() {
     <form action={formAction} className={styles.authForm}>
       <label>
         Código de 6 dígitos
-        <input name="code" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" required />
+        <input
+          name="code"
+          inputMode="numeric"
+          pattern="[0-9]{6}"
+          autoComplete="one-time-code"
+          required
+        />
       </label>
       {state.error ? <p className={styles.error}>{state.error}</p> : null}
       <button type="submit" disabled={pending}>

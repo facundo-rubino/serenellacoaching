@@ -8,12 +8,12 @@ Que al entrar al admin Serenella entienda en 5 segundos qué puede hacer, sin ex
 
 Barra inferior fija en celular / lateral en escritorio, con íconos + texto:
 
-| Ícono | Texto | Ruta |
-| --- | --- | --- |
-| casa | Inicio | `/admin` |
-| personas | Clientes | `/admin/clientes` |
+| Ícono      | Texto    | Ruta              |
+| ---------- | -------- | ----------------- |
+| casa       | Inicio   | `/admin`          |
+| personas   | Clientes | `/admin/clientes` |
 | calendario | Sesiones | `/admin/sesiones` |
-| globo | Mi sitio | `/admin/sitio` |
+| globo      | Mi sitio | `/admin/sitio`    |
 
 "Avanzado" solo aparece para rol `owner` (spec 000).
 

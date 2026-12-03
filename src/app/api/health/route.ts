@@ -1,4 +1,4 @@
-import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { createPublicSupabaseClient } from "@/shared/supabase/public";
 
 export const dynamic = "force-dynamic";
 

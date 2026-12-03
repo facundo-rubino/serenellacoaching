@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { parseCsv, parseDate, planImport } from "./import-clients.mjs";
 
 const csv = `nombre,telefono,email,ciudad,barrio,como_me_conocio,primera_visita,terapias,notas
@@ -25,11 +25,20 @@ test("parseDate", () => {
 
 test("planImport: altas, duplicados por teléfono, errores y sesiones", () => {
   const plan = planImport(parseCsv(csv), [], [{ id: "t1", title: "Reiki" }]);
-  assert.deepEqual(plan.toInsert.map((i) => i.client.full_name), ["Ana Perez", "Luis Gómez"]);
+  assert.deepEqual(
+    plan.toInsert.map((i) => i.client.full_name),
+    ["Ana Perez", "Luis Gómez"],
+  );
   assert.equal(plan.duplicates.length, 1);
   assert.equal(plan.errors.length, 2);
   const [first] = plan.toInsert;
-  assert.deepEqual(first.sessions.map((s) => [s.therapy_id, s.therapy_label]), [["t1", "Reiki"], [null, "Masaje"]]);
+  assert.deepEqual(
+    first.sessions.map((s) => [s.therapy_id, s.therapy_label]),
+    [
+      ["t1", "Reiki"],
+      [null, "Masaje"],
+    ],
+  );
   assert.equal(plan.toInsert[1].client.city, "Córdoba");
 });
 
