@@ -8,6 +8,8 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import { requireSupabaseServerClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/supabase/config";
+import { sendEmail } from "@/lib/email";
+import { intakeMessage, surveyMessage } from "@/lib/admin/messages";
 
 export type ActionState = {
   error?: string;
@@ -64,7 +66,6 @@ function revalidatePublicPaths() {
   revalidatePath("/");
   revalidatePath("/terapias");
   revalidatePath("/cursos");
-  revalidatePath("/testimonios");
   revalidatePath("/sobre-mi");
   revalidatePath("/contacto");
   revalidatePath("/terapias/[slug]", "page");
@@ -78,7 +79,7 @@ function safeMessage(error: unknown) {
 export async function loginAdminWithGoogleAction() {
   const supabase = await requireSupabaseServerClient();
   const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin") ?? getSiteUrl();
+  const origin = process.env.NODE_ENV === "production" ? getSiteUrl() : (requestHeaders.get("origin") ?? getSiteUrl());
   const redirectTo = new URL("/admin/auth/callback", origin).toString();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -186,7 +187,7 @@ export async function verifyMfaChallengeAction(_: ActionState, formData: FormDat
 }
 
 export async function updateSiteSettingsAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const payload = z
     .object({
       id: z.literal(true),
@@ -240,7 +241,7 @@ export async function updateContactSettingsAction(formData: FormData) {
 }
 
 export async function upsertNavigationItemAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = optionalUuid(formData);
   const payload = {
     label: z.string().min(1).parse(formString(formData, "label")),
@@ -255,7 +256,7 @@ export async function upsertNavigationItemAction(formData: FormData) {
 }
 
 export async function deleteNavigationItemAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("navigation_items").delete().eq("id", id);
   if (error) throw error;
@@ -263,7 +264,7 @@ export async function deleteNavigationItemAction(formData: FormData) {
 }
 
 export async function upsertSocialLinkAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = optionalUuid(formData);
   const payload = {
     label: z.string().min(1).parse(formString(formData, "label")),
@@ -278,7 +279,7 @@ export async function upsertSocialLinkAction(formData: FormData) {
 }
 
 export async function deleteSocialLinkAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = z.string().uuid().parse(formString(formData, "id"));
   const { error } = await supabase.from("social_links").delete().eq("id", id);
   if (error) throw error;
@@ -342,32 +343,6 @@ export async function deleteContentBlockAction(formData: FormData) {
   revalidatePublicPaths();
 }
 
-export async function upsertReviewAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = optionalUuid(formData);
-  const payload = {
-    reviewer_name: z.string().min(1).parse(formString(formData, "reviewer_name")),
-    quote: z.string().min(1).parse(formString(formData, "quote")),
-    image_url: z.string().min(1).parse(formString(formData, "image_url")),
-    image_alt: z.string().min(1).parse(formString(formData, "image_alt")),
-    source: nullableFormString(formData, "source"),
-    status: statusSchema.parse(formString(formData, "status") || "draft"),
-    sort_order: formInteger(formData, "sort_order"),
-  };
-  const query = id ? supabase.from("reviews").update(payload).eq("id", id) : supabase.from("reviews").insert(payload);
-  const { error } = await query;
-  if (error) throw error;
-  revalidatePublicPaths();
-}
-
-export async function deleteReviewAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const id = z.string().uuid().parse(formString(formData, "id"));
-  const { error } = await supabase.from("reviews").delete().eq("id", id);
-  if (error) throw error;
-  revalidatePublicPaths();
-}
-
 export async function upsertFaqAction(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = optionalUuid(formData);
@@ -392,7 +367,7 @@ export async function deleteFaqAction(formData: FormData) {
 }
 
 export async function upsertPageSectionAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = z.string().uuid().parse(formString(formData, "id"));
   const payload = {
     eyebrow: nullableFormString(formData, "eyebrow"),
@@ -412,7 +387,7 @@ export async function upsertPageSectionAction(formData: FormData) {
 }
 
 export async function uploadMediaAction(formData: FormData) {
-  const { supabase, user } = await requireAdmin();
+  const { supabase, user } = await requireAdmin({ requireOwner: true });
   const file = formData.get("file");
 
   if (!(file instanceof File) || file.size === 0) {
@@ -459,7 +434,7 @@ export async function uploadMediaAction(formData: FormData) {
 }
 
 export async function updateMediaAssetAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = z.string().uuid().parse(formString(formData, "id"));
   const payload = {
     title: nullableFormString(formData, "title"),
@@ -472,7 +447,7 @@ export async function updateMediaAssetAction(formData: FormData) {
 }
 
 export async function deleteMediaAssetAction(formData: FormData) {
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireAdmin({ requireOwner: true });
   const id = z.string().uuid().parse(formString(formData, "id"));
   const path = z.string().min(1).parse(formString(formData, "path"));
 
@@ -491,4 +466,267 @@ export async function runAdminAction(action: () => Promise<void>): Promise<Actio
   } catch (error) {
     return { error: safeMessage(error) };
   }
+}
+
+const referralSourceSchema = z
+  .enum(["recomendacion", "instagram", "facebook", "google", "sitio_web", "hotmart", "anuncio", "otro"])
+  .nullable();
+const optionalDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
+
+function clientPayload(formData: FormData) {
+  const email = nullableFormString(formData, "email");
+
+  return {
+    full_name: z.string().min(1, "Escribí el nombre.").parse(formString(formData, "full_name")),
+    phone: nullableFormString(formData, "phone"),
+    email: z.string().email("El email no parece válido.").nullable().parse(email),
+    city: nullableFormString(formData, "city"),
+    area: nullableFormString(formData, "area"),
+    birth_date: optionalDateSchema.parse(nullableFormString(formData, "birth_date")),
+    referral_source: referralSourceSchema.parse(nullableFormString(formData, "referral_source")),
+    referred_by: optionalUuid(formData, "referred_by"),
+    first_visit_date: optionalDateSchema.parse(nullableFormString(formData, "first_visit_date")),
+    notes: nullableFormString(formData, "notes"),
+    whatsapp_opt_out: formData.get("whatsapp_opt_out") === "on",
+    country: z.string().regex(/^[A-Z]{2}$/).nullable().parse(nullableFormString(formData, "country")),
+    region: nullableFormString(formData, "region"),
+    tags: parseTags(formString(formData, "tags")),
+  };
+}
+
+function parseTags(value: string) {
+  return [...new Set(value.split(/[,;]/).map((tag) => tag.trim().slice(0, 40)).filter(Boolean))].slice(0, 30);
+}
+
+// Aceptar guarda la fecha (la primera vez); destildar registra la baja, sin borrar el historial.
+function marketingFields(formData: FormData, current?: { marketing_consent_at: string | null; marketing_opt_out_at: string | null }) {
+  const now = new Date().toISOString();
+  const accepted = formData.get("marketing_consent") === "on";
+  const wasAccepted = Boolean(current?.marketing_consent_at && !current.marketing_opt_out_at);
+  if (accepted) {
+    return { marketing_consent_at: wasAccepted ? current!.marketing_consent_at : now, marketing_opt_out_at: null };
+  }
+  return { marketing_opt_out_at: wasAccepted ? now : (current?.marketing_opt_out_at ?? null) };
+}
+
+export async function createClientAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const consent = formData.get("consent") === "on";
+  const { data, error } = await supabase
+    .from("clients")
+    .insert({ ...clientPayload(formData), ...marketingFields(formData), consent_at: consent ? new Date().toISOString() : null })
+    .select("id")
+    .single<{ id: string }>();
+  if (error) throw error;
+  revalidatePath("/admin/clientes");
+  redirect(`/admin/clientes/${data.id}`);
+}
+
+export async function updateClientAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const consent = formData.get("consent") === "on";
+  const { data: current, error: readError } = await supabase
+    .from("clients")
+    .select("consent_at, marketing_consent_at, marketing_opt_out_at")
+    .eq("id", id)
+    .single<{ consent_at: string | null; marketing_consent_at: string | null; marketing_opt_out_at: string | null }>();
+  if (readError) throw readError;
+
+  const consentAt = consent ? (current.consent_at ?? new Date().toISOString()) : null;
+  const { error } = await supabase
+    .from("clients")
+    .update({ ...clientPayload(formData), ...marketingFields(formData, current), consent_at: consentAt })
+    .eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin/clientes");
+  revalidatePath(`/admin/clientes/${id}`);
+}
+
+export async function setClientArchivedAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const archive = formString(formData, "archive") === "true";
+  const { error } = await supabase
+    .from("clients")
+    .update({ archived_at: archive ? new Date().toISOString() : null })
+    .eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin/clientes");
+  revalidatePath(`/admin/clientes/${id}`);
+}
+
+function sessionPayload(formData: FormData) {
+  const amount = nullableFormString(formData, "amount")?.replace(",", ".") ?? null;
+
+  return {
+    session_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elegí la fecha.").parse(formString(formData, "session_date")),
+    modality: z.enum(["presencial", "online"]).parse(formString(formData, "modality") || "presencial"),
+    amount: z.coerce.number().min(0, "El monto no puede ser negativo.").nullable().parse(amount),
+    paid: formData.get("paid") === "on",
+    notes: nullableFormString(formData, "notes"),
+  };
+}
+
+export async function createSessionAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const clientId = z.string().uuid("Elegí un cliente.").parse(formString(formData, "client_id"));
+  const therapyId = optionalUuid(formData, "therapy_id");
+  let therapyLabel = nullableFormString(formData, "therapy_label");
+
+  if (therapyId) {
+    const { data: therapy, error: therapyError } = await supabase
+      .from("content_items")
+      .select("title")
+      .eq("id", therapyId)
+      .eq("type", "therapy")
+      .single<{ title: string }>();
+    if (therapyError) throw new Error("Esa terapia no existe.");
+    therapyLabel = therapy.title;
+  } else if (!therapyLabel) {
+    throw new Error("Elegí la terapia.");
+  }
+
+  const { error } = await supabase
+    .from("client_sessions")
+    .insert({ client_id: clientId, therapy_id: therapyId, therapy_label: therapyLabel, ...sessionPayload(formData) });
+  if (error) throw error;
+  revalidatePath("/admin/clientes", "layout");
+}
+
+export async function markPurchaseSessionDoneAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const { data: purchase, error: readError } = await supabase
+    .from("client_purchases")
+    .select("client_id, product_label, session_id")
+    .eq("id", id)
+    .single<{ client_id: string; product_label: string; session_id: string | null }>();
+  if (readError) throw readError;
+  if (purchase.session_id) return;
+
+  const sessionId = randomUUID();
+  const { error } = await supabase.from("client_sessions").insert({
+    id: sessionId,
+    client_id: purchase.client_id,
+    therapy_label: purchase.product_label,
+    session_date: new Date().toISOString().slice(0, 10),
+    modality: "online",
+    paid: true,
+  });
+  if (error) throw error;
+  const { error: linkError } = await supabase.from("client_purchases").update({ session_id: sessionId }).eq("id", id);
+  if (linkError) {
+    await supabase.from("client_sessions").delete().eq("id", sessionId);
+    throw linkError;
+  }
+  revalidatePath("/admin/clientes", "layout");
+}
+
+export async function createSessionAndOpenClientAction(formData: FormData) {
+  await createSessionAction(formData);
+  redirect(`/admin/clientes/${formData.get("client_id")}`);
+}
+
+export async function deleteSessionAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const { error } = await supabase.from("client_sessions").delete().eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin/clientes", "layout");
+}
+
+export async function convertInquiryToClientAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const { data: inquiry, error: readError } = await supabase
+    .from("inquiries")
+    .select("full_name,phone,email,message,course_label,client_id")
+    .eq("id", id)
+    .single<{ full_name: string; phone: string | null; email: string | null; message: string | null; course_label: string | null; client_id: string | null }>();
+  if (readError) throw readError;
+  if (inquiry.client_id) redirect(`/admin/clientes/${inquiry.client_id}`);
+
+  const note = [inquiry.course_label ? `Consultó por ${inquiry.course_label}.` : null, inquiry.message].filter(Boolean).join("\n");
+  const { data: client, error } = await supabase
+    .from("clients")
+    .insert({
+      full_name: inquiry.full_name,
+      phone: inquiry.phone,
+      email: inquiry.email,
+      referral_source: "sitio_web",
+      notes: note || null,
+    })
+    .select("id")
+    .single<{ id: string }>();
+  if (error) throw error;
+
+  const { error: linkError } = await supabase
+    .from("inquiries")
+    .update({ client_id: client.id, handled_at: new Date().toISOString() })
+    .eq("id", id);
+  if (linkError) throw linkError;
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/clientes/${client.id}`);
+}
+
+export async function setInquiryHandledAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = z.string().uuid().parse(formString(formData, "id"));
+  const handled = formString(formData, "handled") !== "false";
+  const { error } = await supabase
+    .from("inquiries")
+    .update({ handled_at: handled ? new Date().toISOString() : null })
+    .eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin", "layout");
+}
+
+export async function emailClientLinkAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const kind = z.enum(["ficha", "encuesta"]).parse(formString(formData, "kind"));
+  const id = z.string().uuid().parse(formString(formData, "id"));
+
+  let person: { full_name: string; email: string | null } | null = null;
+  let text = "";
+  if (kind === "ficha") {
+    const { data } = await supabase.from("clients").select("full_name,email,intake_token").eq("id", id)
+      .maybeSingle<{ full_name: string; email: string | null; intake_token: string }>();
+    person = data;
+    if (data) text = intakeMessage(data.full_name, data.intake_token);
+  } else {
+    const { data } = await supabase.from("client_sessions").select("survey_token,clients(full_name,email)").eq("id", id)
+      .maybeSingle<{ survey_token: string; clients: { full_name: string; email: string | null } }>();
+    person = data?.clients ?? null;
+    if (data) text = surveyMessage(data.clients.full_name, data.survey_token);
+  }
+  if (!person) throw new Error("No encontré a esa persona.");
+  if (!person.email) throw new Error("Esta persona no tiene email cargado.");
+
+  const sent = await sendEmail({
+    to: person.email,
+    subject: kind === "ficha" ? "Tu ficha antes del encuentro" : "¿Cómo te sentiste?",
+    text,
+  });
+  if (!sent) throw new Error("No se pudo enviar el mail. Mandalo por WhatsApp.");
+}
+
+export async function updateWhatsappSettingsAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const checked = (key: string) => formData.get(key) === "on";
+  const alertPhone = nullableFormString(formData, "alert_phone");
+  if (checked("alerta_enabled") && !alertPhone) throw new Error("Escribí tu WhatsApp para recibir los avisos.");
+
+  const { error } = await supabase
+    .from("whatsapp_settings")
+    .update({
+      ficha_enabled: checked("ficha_enabled"),
+      encuesta_enabled: checked("encuesta_enabled"),
+      acuse_enabled: checked("acuse_enabled"),
+      alerta_enabled: checked("alerta_enabled"),
+      alert_phone: alertPhone,
+    })
+    .eq("id", true);
+  if (error) throw error;
+  revalidatePath("/admin/sitio");
 }

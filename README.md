@@ -2,6 +2,8 @@
 
 Sitio migrado a Next.js, React, TypeScript y SCSS nativo.
 
+Objetivo y roadmap: ver [`docs/VISION.md`](docs/VISION.md). Cada feature se define primero como spec en [`docs/specs/`](docs/specs/).
+
 ## Scripts
 
 - `npm run dev`: entorno local.
@@ -51,6 +53,7 @@ Las imágenes públicas viven en `public/assets/img`.
    where email = 'admin@example.com'
    on conflict (id) do update set role = 'admin';
    ```
+   Usar `'owner'` en lugar de `'admin'` para la cuenta técnica: ve además `/admin/avanzado` (configuración del sitio, navegación, redes, páginas y multimedia).
 6. Volver a entrar con Google. El primer acceso autorizado obliga a configurar MFA TOTP antes de mostrar el dashboard.
 
 El panel rechaza sesiones administrativas que no provengan de Google, aunque el usuario tenga rol `admin`.
@@ -64,25 +67,23 @@ La home muestra hasta 5 reseñas reales leídas del servidor con Places API (New
 3. Configurar:
    - `GOOGLE_PLACES_API_KEY` y `GOOGLE_PLACE_ID` (solo servidor, sin `NEXT_PUBLIC_`).
    - `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` con el enlace HTTPS al perfil público de Google.
-4. Agregar las variables en local y en las variables de entorno de la app Node.js en Hostinger (hPanel).
+4. Agregar las variables en local y en la app de Hostinger.
 
 Places API devuelve como máximo 5 reseñas, elegidas por Google. Si faltan las variables o la API falla, el bloque no muestra reseñas y conserva el enlace a Google.
 
 ## Deploy en Hostinger
 
-Producción corre en Hostinger como aplicación Node.js (`npm run build` + `npm start`). Los headers de seguridad y la CSP viven en `next.config.ts`; `/api/health` sirve para smoke tests.
+Hostinger aloja el sitio (app Node.js) y el correo. Los headers de seguridad están en `next.config.mjs` y `/api/health` sirve para las pruebas de humo.
 
-1. En hPanel, crear la aplicación Node.js apuntando al repositorio y cargar todas las variables obligatorias de `.env.example` en sus variables de entorno.
-2. Ejecutar `npm run release:check` con las mismas variables que tendrá producción.
-3. Deployar y validar:
-   - `/`
-   - `/admin/login`
-   - `/api/health`
-   - `/robots.txt`
-   - `/sitemap.xml`
-4. Confirmar que `/api/health` responde HTTP 200 y `checks.database: "ok"`.
-5. Verificar SSL, navegación pública, formulario de contacto, login y MFA.
+Requisito: un plan con **Node.js Web App** (Business, Cloud o VPS). Los planes sin Node no pueden correr el admin ni los formularios.
 
-Las variables nuevas solo se leen al reiniciar la app: reiniciarla tras cambiarlas.
+1. En hPanel: **Websites → Add website → Node.js Web App**, conectar el repo de GitHub (rama `main`).
+   - Node 22 o superior, build `npm ci && npm run build`, start `npm run start`.
+2. Cargar las variables de `.env.example`: Supabase, sitio, reseñas y `SMTP_*` / `EMAIL_FROM` / `NOTIFY_EMAIL`.
+3. Probar en la URL temporal de Hostinger: `/`, `/contacto`, `/admin/login`, `/api/health` (HTTP 200 y `checks.database: "ok"`), `/robots.txt` y `/sitemap.xml`.
+4. DNS: en Namecheap, **Domain → Nameservers → Custom DNS** con `ns1.dns-parking.com` y `ns2.dns-parking.com`. Hostinger crea el registro A del sitio, los MX, SPF y DKIM.
+5. Correo: en hPanel, **Emails**, crear `hola@serenellacoaching.com` y comprobar que SPF, DKIM y DMARC estén en verde.
+6. Supabase Auth: el Site URL y los redirects de `/admin/auth/callback` tienen que usar el dominio final.
+7. Comprobar SSL, el formulario de contacto (que llegue el mail), el login y el MFA.
 
 La lista operativa completa para el lanzamiento y rollback está en [`RELEASE.md`](./RELEASE.md).

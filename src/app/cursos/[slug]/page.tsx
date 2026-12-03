@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContentDetailPage } from "@/components/ContentDetailPage";
+import { InquiryForm } from "@/components/InquiryForm";
 import { getContentItem, getPublicContent } from "@/lib/content/public";
 import { routes } from "@/lib/routes";
 
@@ -38,5 +39,14 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
     notFound();
   }
 
-  return <ContentDetailPage item={course} backHref={routes.courses} backLabel="Todos los cursos" />;
+  return (
+    <ContentDetailPage item={course} backHref={routes.courses} backLabel="Todos los cursos">
+      {course.id ? (
+        <section aria-labelledby="participar">
+          <h2 id="participar">Quiero participar</h2>
+          <InquiryForm course={{ id: course.id, title: course.title }} />
+        </section>
+      ) : null}
+    </ContentDetailPage>
+  );
 }

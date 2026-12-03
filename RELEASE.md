@@ -10,7 +10,8 @@
 - [ ] Iniciar sesión una primera vez con la cuenta Google elegida y asignar luego el rol `admin` a su perfil.
 - [ ] Volver a iniciar sesión y comprobar el alta de MFA.
 - [ ] Crear API key de Google Cloud (Places API (New)) y obtener el Place ID del negocio.
-- [ ] Configurar en Hostinger (variables de la app Node.js) `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, `GOOGLE_PLACES_API_KEY` y `GOOGLE_PLACE_ID` y `NEXT_PUBLIC_GOOGLE_REVIEWS_URL`.
+- [ ] Configurar en la app Node.js de Hostinger las variables de `.env.example` (Supabase, sitio, reseñas y `SMTP_*`).
+- [ ] Crear la casilla `hola@serenellacoaching.com` en Hostinger y comprobar SPF, DKIM y DMARC.
 - [ ] Mantener las variables de PayPal vacías hasta implementar el checkout.
 - [ ] Ejecutar `npm ci` y `npm run release:check` con las variables de producción.
 
@@ -31,11 +32,11 @@
 
 ## Publicación
 
-- [ ] Verificar que los dominios apex y `www` apuntan a la app en Hostinger y tienen SSL.
+- [ ] Cambiar en Namecheap los nameservers a `ns1.dns-parking.com` / `ns2.dns-parking.com` y verificar el dominio y `www` en Hostinger.
 - [ ] Reducir temporalmente el TTL DNS antes del cambio, si el proveedor lo permite.
 - [ ] Verificar HTTPS, redirección al dominio canónico y las rutas críticas tras cualquier cambio de DNS.
 - [ ] Mantener el hosting anterior disponible durante la ventana de observación.
 
 ## Rollback
 
-Si falla una ruta crítica, restaurar los registros DNS anteriores o volver al último build sano en Hostinger. Las migraciones de este release son aditivas; no borrar datos durante el rollback.
+Si falla una ruta crítica, volver a deployar en Hostinger el último commit sano (o, si el problema es el DNS, restaurar los nameservers anteriores). Las migraciones de este release son aditivas; no borrar datos durante el rollback.

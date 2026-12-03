@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/supabase/config";
+
+// Detrás del proxy de Hostinger request.url es http://0.0.0.0:3000: se usa la URL pública del sitio.
+function baseUrl(request: NextRequest) {
+  return process.env.NODE_ENV === "production" ? getSiteUrl() : request.nextUrl.origin;
+}
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const loginUrl = new URL("/admin/login", request.url);
+  const loginUrl = new URL("/admin/login", baseUrl(request));
 
   if (!code) {
     loginUrl.searchParams.set("error", "oauth");
@@ -42,11 +48,11 @@ export async function GET(request: NextRequest) {
     .eq("id", user.id)
     .single<{ role: string }>();
 
-  if (profileError || profile?.role !== "admin") {
+  if (profileError || !["owner", "admin"].includes(profile?.role ?? "")) {
     await supabase.auth.signOut();
     loginUrl.searchParams.set("error", "unauthorized");
     return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.redirect(new URL("/admin", request.url));
+  return NextResponse.redirect(new URL("/admin", baseUrl(request)));
 }

@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test 'src/lib/**/*.test.mjs' 'scripts/*.test.mjs'",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck",
     "env:check": "node scripts/validate-env.mjs",
@@ -18,20 +19,22 @@
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.0",
-    "@vercel/analytics": "^2.0.1",
-    "next": "^16.3.2",
+    "next": "^16.4.6",
+    "nodemailer": "^10.6.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
+    "read-excel-file": "9.3.14",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.1",
-    "eslint-config-next": "^16.3.2",
+    "eslint-config-next": "^16.4.6",
     "sass": "^1.94.2",
     "typescript": "^5.9.3"
   },

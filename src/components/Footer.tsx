@@ -17,7 +17,7 @@ export function Footer({ contactInfo, navigation, site }: FooterProps) {
             <h2>Recibí novedades</h2>
             <p>Dejanos tus datos para enterarte de próximos cursos y actividades.</p>
           </div>
-          <a className={styles.form} href={contactInfo.formUrl} target="_blank" rel="noreferrer">
+          <a className={styles.form} href="/contacto#formulario">
             Quiero recibir novedades
           </a>
         </div>
