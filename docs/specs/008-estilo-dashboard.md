@@ -87,3 +87,23 @@ Textos: sin las palabras slug, SEO, status ni similares. Los estados se muestran
 - [ ] Texto principal con contraste AA en ambos modos.
 - [ ] Ninguna ruta pública ni log muestra datos de clientes. El inicio solo carga con sesión de admin (RLS solo-admin).
 - [ ] `npm run check` pasa.
+
+## Plan de implementación (pendiente, no iniciado)
+
+Estado actual del admin, relevado antes de planificar:
+- `src/app/admin/AdminDashboardShell.tsx`: menú lateral en escritorio y barra inferior en celular, con seis accesos (Inicio, Clientes, Consultas, Sesiones, Mi sitio, Avanzado).
+- `src/app/admin/admin.module.scss` (1091 líneas): usa variables SCSS fijas (`$color-*`, 79 usos) y 19 `rgba()`. Los colores base `$color-ink`, `$color-soft` y `$color-surface` vienen de `src/styles/_tokens.scss`, que también usa el sitio público. 23 archivos importan este módulo.
+- `src/app/admin/(panel)/page.tsx`: el inicio ya muestra métricas, "Hace tiempo que no vienen", opiniones y rankings. No tiene "Sesiones de hoy" ni "Para hacer".
+
+Pasos, cada uno en su commit:
+
+1. **Colores como variables CSS (claro y oscuro).** En `_admin-tokens.scss`, definir las variables de la tabla de esta spec bajo un selector propio del admin (para no afectar el sitio público), con el bloque claro por defecto, el oscuro por `prefers-color-scheme` y `[data-theme]`. Mantener los nombres `$color-*` apuntando a `var(--...)`, así los 79 usos no cambian. Reemplazar los 19 `rgba()` por variables. Agregar versión oscura de los colores de peligro.
+2. **Selector de tema.** Claro / Oscuro / Automático en "Más", guardado en `localStorage` y aplicado con un script mínimo en el layout del admin para evitar el parpadeo al cargar.
+3. **Navegación.** En celular, barra inferior flotante de cuatro accesos: Inicio, Clientes, Agenda, Más. "Más" reúne Consultas, Mi sitio, Avanzado (solo dueña), selector de tema y cerrar sesión. En escritorio se conserva el menú lateral, con los mismos colores nuevos.
+4. **Inicio.** Aplicar el nuevo estilo y agregar "Sesiones de hoy" y "Para hacer" arriba de lo que ya existe. Requiere una consulta de sesiones del día en `src/lib/admin/dashboard.ts` y su estado vacío. Las métricas actuales quedan debajo.
+5. **Verificación.** Revisar todas las pantallas del admin en claro y oscuro a 390 px, y correr `npm run check`.
+
+Decisiones abiertas:
+- ¿"Sesiones" pasa a llamarse "Agenda" en el menú? Hoy "Sesiones" es el nombre en uso.
+- ¿"Registrar sesión" (hoy) reemplaza a "Nueva sesión" del prototipo, o conviven? Propuesta: mantener "Registrar sesión" hasta que exista la agenda con turnos futuros.
+- La tipografía DM Sans se carga con `next/font` solo en el admin.
