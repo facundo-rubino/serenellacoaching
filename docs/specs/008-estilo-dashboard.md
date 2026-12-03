@@ -103,7 +103,8 @@ Pasos, cada uno en su commit:
 4. **Inicio.** Aplicar el nuevo estilo y agregar "Sesiones de hoy" y "Para hacer" arriba de lo que ya existe. Requiere una consulta de sesiones del día en `src/lib/admin/dashboard.ts` y su estado vacío. Las métricas actuales quedan debajo.
 5. **Verificación.** Revisar todas las pantallas del admin en claro y oscuro a 390 px, y correr `npm run check`.
 
+Decidido: "Sesiones" pasa a llamarse **"Agenda"** en el menú y en los títulos de pantalla. La ruta `/admin/sesiones` no cambia por ahora.
+
 Decisiones abiertas:
-- ¿"Sesiones" pasa a llamarse "Agenda" en el menú? Hoy "Sesiones" es el nombre en uso.
 - ¿"Registrar sesión" (hoy) reemplaza a "Nueva sesión" del prototipo, o conviven? Propuesta: mantener "Registrar sesión" hasta que exista la agenda con turnos futuros.
 - La tipografía DM Sans se carga con `next/font` solo en el admin.
