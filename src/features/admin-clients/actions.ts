@@ -10,7 +10,7 @@ import { localDate } from "@/shared/lib/dates";
 import { sendEmail } from "@/shared/lib/email";
 import { intakeMessage, surveyMessage } from "./model/messages";
 
-// Server actions of the clients screens (spec 009: moved from src/lib/admin/actions.ts as is).
+// Server actions of the clients screens (spec 009).
 
 const referralSourceSchema = z
   .enum([

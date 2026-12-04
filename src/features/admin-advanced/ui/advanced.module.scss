@@ -1,0 +1,32 @@
+@use "admin-tokens" as *;
+
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: $space-3;
+}
+
+.media {
+  display: grid;
+  align-content: start;
+  gap: $space-3;
+  border: 1px solid $color-line;
+  border-radius: $radius-4;
+  background: $color-soft;
+  padding: $space-3;
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: $radius-3;
+    object-fit: cover;
+  }
+}
+
+.url {
+  color: $color-body;
+  font-size: $fs-xs;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

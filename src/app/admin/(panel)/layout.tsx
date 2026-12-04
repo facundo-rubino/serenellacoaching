@@ -1,5 +1,5 @@
 import { AdminShell } from "@/features/admin-shell";
-import { requireAdmin } from "@/lib/admin/auth";
+import { requireAdmin } from "@/features/admin-auth";
 
 export default async function AdminPanelLayout({
   children,

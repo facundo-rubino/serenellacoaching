@@ -20,8 +20,8 @@ export function AdminShell({ children, isOwner }: AdminShellProps) {
   const [home, clients, agenda, more] = mainTabs;
   const sidebarItems = [home, clients, agenda, ...visibleItems(moreItems, isOwner), more];
 
-  const linkProps = (href: string) => {
-    const active = isActivePath(pathname, href);
+  const linkProps = (href: string, groupMore: boolean) => {
+    const active = isActivePath(pathname, href, groupMore);
     return {
       className: active ? styles.active : undefined,
       "aria-current": active ? ("page" as const) : undefined,
@@ -37,7 +37,7 @@ export function AdminShell({ children, isOwner }: AdminShellProps) {
         </div>
         <nav className={styles.sidebarNav} aria-label="Secciones">
           {sidebarItems.map((item) => (
-            <Link key={item.href} href={item.href} {...linkProps(item.href)}>
+            <Link key={item.href} href={item.href} {...linkProps(item.href, false)}>
               <NavIcon name={item.icon} />
               <span>{item.label}</span>
             </Link>
@@ -49,7 +49,7 @@ export function AdminShell({ children, isOwner }: AdminShellProps) {
 
       <nav className={styles.tabBar} aria-label="Navegación principal">
         {mainTabs.map((tab) => (
-          <Link key={tab.href} href={tab.href} {...linkProps(tab.href)}>
+          <Link key={tab.href} href={tab.href} {...linkProps(tab.href, true)}>
             <NavIcon name={tab.icon} />
             <span>{tab.label}</span>
           </Link>

@@ -1,24 +1,12 @@
-import { requireAdmin } from "@/lib/admin/auth";
-import { MfaChallengeForm } from "./MfaChallengeForm";
-import styles from "../../admin.module.scss";
+import { MfaChallengePage, requireAdmin } from "@/features/admin-auth";
 
 export const metadata = {
-  title: "Verificar MFA",
+  title: "Código de seguridad",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function MfaChallengePage() {
+export default async function MfaChallengeRoute() {
   await requireAdmin({ requireMfa: false });
-
-  return (
-    <main className={styles.authPage}>
-      <section className={styles.authCard}>
-        <p className={styles.kicker}>Seguridad</p>
-        <h1>Verificación MFA</h1>
-        <p>Ingresá el código de tu aplicación autenticadora para continuar.</p>
-        <MfaChallengeForm />
-      </section>
-    </main>
-  );
+  return <MfaChallengePage />;
 }

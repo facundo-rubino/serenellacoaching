@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { MorePage } from "@/features/admin-shell";
-import { signOutAdminAction } from "@/lib/admin/actions";
-import { requireAdmin } from "@/lib/admin/auth";
+import { requireAdmin, signOutAdminAction } from "@/features/admin-auth";
 
 export const metadata: Metadata = { title: "Más" };
 

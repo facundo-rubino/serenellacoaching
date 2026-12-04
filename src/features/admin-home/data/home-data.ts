@@ -1,10 +1,16 @@
+import "server-only";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { buildTodo, type HomeData } from "@/features/admin-home";
+import {
+  listClientSummaries,
+  recontactMessage,
+  topCounts,
+  whatsappUrl,
+  type ClientRow,
+} from "@/features/admin-clients";
 import { localDate, localDateDaysAgo } from "@/shared/lib/dates";
-import { listClientSummaries, whatsappUrl } from "./clients";
-import { recontactMessage } from "./messages";
-import { topCounts } from "./session-summary";
-import type { ClientRow } from "./types";
+import { buildTodo } from "../model/todo";
+import type { HomeData } from "../model/types";
 
 export const RECONTACT_DAYS = 60;
 /** Sessions older than this without notes stop showing in "Para hacer". */

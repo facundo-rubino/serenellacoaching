@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/features/admin-auth";
 import { formString } from "@/features/admin-shell";
 
-// Server actions of the inquiries screen (spec 009: moved from src/lib/admin/actions.ts as is).
+// Server actions of the inquiries screen (spec 009).
 
 const idSchema = z.string().uuid();
 

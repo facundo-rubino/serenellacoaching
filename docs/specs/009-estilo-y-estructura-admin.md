@@ -98,7 +98,7 @@ src/features/admin-site/       "Mi sitio" (contenido público)
 src/features/admin-advanced/   avanzado (solo dueña)
 ```
 
-Cada feature con `data/` (consultas), `model/` (tipos y zod), `ui/` y `actions.ts`. `src/lib/admin` se reparte entre las features: `actions.ts` (843 líneas) se parte por tarea. Los estilos salen de `admin.module.scss` (1091 líneas) a un módulo por componente; los tokens comunes quedan en `_admin-tokens.scss`. Los datos de clientes nunca pasan por `src/shared` ni por rutas públicas.
+Cada feature con `data/` (consultas), `model/` (tipos y zod), `ui/` y `actions.ts`. `src/lib/admin` se repartió entre las features: `actions.ts` (843 líneas) se parte por tarea. Los estilos salen de `admin.module.scss` (1091 líneas) a un módulo por componente; los tokens comunes quedan en `_admin-tokens.scss`. Los datos de clientes nunca pasan por `src/shared` ni por rutas públicas.
 
 ## Fuera de alcance
 
@@ -109,17 +109,17 @@ Cada feature con `data/` (consultas), `model/` (tipos y zod), `ui/` y `actions.t
 
 ## Criterios de aceptación
 
-- [ ] El admin tiene modo claro y modo oscuro. Todas las variables de color están definidas para los dos y ningún componente usa un color fijo.
-- [ ] El modo claro es el que se ve por defecto si el dispositivo no indica otra preferencia.
-- [ ] En "Más" se puede elegir Claro, Oscuro o Automático, y la elección se recuerda sin parpadeo al cargar.
+- [x] El admin tiene modo claro y modo oscuro. Todas las variables de color están definidas para los dos y ningún componente usa un color fijo.
+- [x] El modo claro es el que se ve por defecto si el dispositivo no indica otra preferencia.
+- [x] En "Más" se puede elegir Claro, Oscuro o Automático, y la elección se recuerda sin parpadeo al cargar.
 - [ ] El inicio coincide con el prototipo en los dos modos, en un ancho de 390 px, sin scroll horizontal.
-- [ ] La barra inferior tiene cuatro accesos y no tapa el contenido ni el botón de la pestaña activa.
-- [ ] Los estados vacío y de carga están resueltos.
-- [ ] Texto con contraste AA en ambos modos (axe en e2e).
-- [ ] Ninguna ruta pública ni log muestra datos de clientes. El admin solo carga con sesión de admin (RLS solo-admin).
-- [ ] Todas las pantallas del admin usan el estilo nuevo y la estructura de arriba, sin cambios de comportamiento.
-- [ ] El script del tema lleva el nonce de la CSP (spec 008) y no hay violaciones de CSP en el admin.
-- [ ] `npm run verify` pasa.
+- [x] La barra inferior tiene cuatro accesos y no tapa el contenido ni el botón de la pestaña activa.
+- [x] Los estados vacío y de carga están resueltos.
+- [x] Texto con contraste AA en ambos modos (axe en e2e).
+- [x] Ninguna ruta pública ni log muestra datos de clientes. El admin solo carga con sesión de admin (RLS solo-admin).
+- [x] Todas las pantallas del admin usan el estilo nuevo y la estructura de arriba, sin cambios de comportamiento.
+- [x] El script del tema lleva el nonce de la CSP (spec 008) y no hay violaciones de CSP en el admin.
+- [x] `npm run verify` pasa.
 
 ## Plan de implementación
 
@@ -129,8 +129,8 @@ Cada paso deja `npm run verify` verde y queda sin commitear para revisar.
 2. **Tema** (hecho). Claro / Oscuro / Automático, guardado en `localStorage`, aplicado con un script mínimo en el layout del admin (con nonce) para evitar el parpadeo.
 3. **Navegación (`admin-shell`)** (hecho). Celular: barra inferior flotante tipo píldora con Inicio, Clientes, Agenda, Más. Escritorio: menú lateral con los colores nuevos. "Sesiones" pasa a "Agenda".
 4. **Inicio (`admin-home`)** (hecho, falta el punto de control). Estilo nuevo + "Sesiones de hoy" y "Para hacer" arriba; las métricas actuales quedan debajo. **Punto de control**: Facundo lo compara con el prototipo en claro y oscuro.
-5. **Pantalla por pantalla** (clientes, agenda y consultas hechos): clientes → agenda → consultas → mi sitio → avanzado → login/MFA. Cada una se mueve a su feature, se parte en componentes de menos de 200 líneas y toma el estilo nuevo.
-6. **Cierre.** Borrar `admin.module.scss` y `src/lib/admin`, extender las reglas de capas y kebab-case a `src/app/admin` y `src/features/admin-*`, e2e del admin (login con usuario de prueba contra el Supabase falso, inicio y navegación, axe en claro y oscuro).
+5. **Pantalla por pantalla** (hecho): clientes → agenda → consultas → mi sitio → avanzado → login/MFA. Cada una se mueve a su feature, se parte en componentes de menos de 200 líneas y toma el estilo nuevo.
+6. **Cierre** (hecho). Borrar `admin.module.scss` y `src/lib/admin`, extender las reglas de capas y kebab-case a `src/app/admin` y `src/features/admin-*`, e2e del admin (login con usuario de prueba contra el Supabase falso, inicio y navegación, axe en claro y oscuro).
 
 Decidido:
 
@@ -174,3 +174,14 @@ Decisiones abiertas:
   - Dos grupos: **Sin responder (n)** arriba y **Respondidas** abajo, con fondo suave. En las pendientes, "Responder por WhatsApp" es el botón principal; en las respondidas todos los botones son secundarios. Todos los botones de una tarjeta tienen la misma altura.
   - Arreglo: la fecha de cada consulta se muestra en hora de Uruguay (antes, una consulta de las 22 h figuraba con el día siguiente).
   - e2e: dos consultas de ejemplo (una pendiente de un curso, una respondida por WhatsApp ya ligada a un cliente) y un test de los grupos, del link de WhatsApp y de "Ver cliente".
+- **Paso 5 – Mi sitio, Avanzado, login y MFA**:
+  - `features/admin-site` ("Mi sitio") y `features/admin-advanced` ("Avanzado"): datos, acciones y una tarjeta plegable por tema (`FoldCard`), con cada terapia, curso, pregunta o enlace plegado adentro. Piezas comunes nuevas en `admin-shell`: `FoldCard`, `VisibilitySelect` y `DeleteButton`. `slugify` y `expirePublicContent` pasaron a `shared/lib`.
+  - Sin jerga en las etiquetas, también en lo que solo ve Facundo: "Slug" → "Dirección de la página", "SEO título" → "Título en Google", "Eyebrow" → "Texto chico arriba del título", "CTA" → "Texto/Enlace del botón", "Alt" → "Qué se ve en la imagen", "Analytics ID" → "Código de Google Analytics".
+  - `features/admin-auth`: acciones de login y MFA, la vuelta de Google (`handleOAuthCallback`; la ruta `auth/callback` queda en una línea) y las pantallas "Entrar a tu panel", "Código de seguridad" y "Protegé tu panel", en el estilo nuevo y en los dos modos. El error de `?error=` solo elige entre mensajes conocidos. El QR mantiene fondo blanco en modo oscuro para que se pueda escanear (único color fijo del admin, a propósito).
+  - Cambios chicos de comportamiento: al eliminar una imagen, la ruta del archivo se lee de la base (antes venía del formulario); los errores de MFA ya no muestran el mensaje técnico de Supabase; el menú lateral de escritorio marcaba "Más" junto con Consultas, Mi sitio o Avanzado: ahora solo en su pantalla (en el celular "Más" sigue marcado en esas pantallas, a propósito).
+- **Paso 6 – Cierre**:
+  - Se borraron `src/lib/admin` (todo vive en las features), `admin.module.scss` y `AdminFields.tsx`. `src/lib/whatsapp/outbox.ts` usa `@/features/admin-clients`.
+  - Lint: `src/app/admin/**` tiene las mismas reglas de capas que las rutas públicas (solo `@/features/<nombre>`, sin Supabase, sin `lib/` salvo `lib/whatsapp/cloud` para saber si WhatsApp está conectado, sin estilos propios).
+  - e2e del admin: las 15 pantallas (inicio, clientes y sus 5 subpantallas, agenda, más, consultas, mi sitio, avanzado, entrar, código de seguridad y activar código) en claro y oscuro, en celular y escritorio, con axe; más los tests de barra de pestañas, tema, inicio, ficha, agenda y consultas.
+  - Datos de clientes: el RLS solo-admin no cambió; además, una regla de lint impide que las rutas públicas importen `@/features/admin-*`.
+  - Pendiente: el punto de control del inicio contra el prototipo (único criterio sin marcar).

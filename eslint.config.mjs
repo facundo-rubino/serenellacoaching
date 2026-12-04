@@ -72,6 +72,34 @@ export default defineConfig([
               message: "Routes read data through a feature.",
             },
             { group: ["@/lib/**"], message: "The public site does not use the admin's lib/." },
+            {
+              group: ["@/features/admin-*"],
+              message: "Admin features (client data) never reach a public route.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The admin's routes (spec 009): same as the public ones; only the WhatsApp integration in
+    // lib/ is allowed (the panel shows whether it is connected).
+    files: ["src/app/admin/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["@/features/*/**"], message: deepFeatureImport },
+            {
+              group: ["@/shared/supabase/**", "@supabase/*"],
+              message: "Routes read data through a feature.",
+            },
+            {
+              group: ["@/lib/*", "!@/lib/whatsapp", "@/lib/*/**", "!@/lib/whatsapp/cloud"],
+              message: "Admin routes compose features.",
+            },
+            { group: ["*.module.scss"], message: "Admin screens are styled inside their feature." },
           ],
         },
       ],

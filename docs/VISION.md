@@ -38,7 +38,7 @@ Orden de prioridad:
 | 2    | [004 – Importar clientes existentes](specs/004-importar-clientes.md)                    | Hecha (falta planilla real)                     |
 | 2    | [005 – Formularios propios, satisfacción y WhatsApp](specs/005-formularios-whatsapp.md) | Hecha (falta configurar el correo en Hostinger) |
 | 2    | [008 – Limpieza del sitio público](specs/008-limpieza-sitio-publico.md)                 | Hecha (fases 1–5)                               |
-| 2    | [009 – Nuevo estilo y estructura del admin](specs/009-estilo-y-estructura-admin.md)     | Spec escrita                                    |
+| 2    | [009 – Nuevo estilo y estructura del admin](specs/009-estilo-y-estructura-admin.md)     | Hecha (falta el punto de control del inicio)    |
 | 3    | API de WhatsApp Business (envíos automáticos)                                           | Pendiente de spec                               |
 | 3    | Cursos online                                                                           | Pendiente de spec                               |
 

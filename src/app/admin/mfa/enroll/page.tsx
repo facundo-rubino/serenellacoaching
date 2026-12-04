@@ -1,24 +1,12 @@
-import { requireAdmin } from "@/lib/admin/auth";
-import { MfaEnrollForm } from "./MfaEnrollForm";
-import styles from "../../admin.module.scss";
+import { MfaEnrollPage, requireAdmin } from "@/features/admin-auth";
 
 export const metadata = {
-  title: "Activar MFA",
+  title: "Protegé tu panel",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function MfaEnrollPage() {
+export default async function MfaEnrollRoute() {
   await requireAdmin({ requireMfa: false });
-
-  return (
-    <main className={styles.authPage}>
-      <section className={styles.authCard}>
-        <p className={styles.kicker}>Seguridad</p>
-        <h1>Activá autenticación en dos pasos</h1>
-        <p>El dashboard requiere un código TOTP además del acceso con Google.</p>
-        <MfaEnrollForm />
-      </section>
-    </main>
-  );
+  return <MfaEnrollPage />;
 }

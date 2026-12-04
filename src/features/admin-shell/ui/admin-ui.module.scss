@@ -69,6 +69,73 @@
   }
 }
 
+// Cards that open and close (FoldCard)
+
+.foldCard,
+.foldItem {
+  border: 1px solid $color-line;
+  border-radius: $radius-card;
+  background: $color-surface;
+}
+
+.foldCard {
+  box-shadow: $shadow-card;
+}
+
+.foldItem {
+  border-radius: $radius-4;
+}
+
+.foldSummary {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: $space-3;
+  color: $color-ink;
+  cursor: pointer;
+  list-style: none;
+  padding: $space-3 $space-5;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    border-radius: inherit;
+    outline: 3px solid $color-focus;
+  }
+}
+
+.foldItem > .foldSummary {
+  min-height: 56px;
+  padding-inline: $space-4;
+}
+
+.foldChevron {
+  color: $color-muted;
+  font-size: $fs-xl;
+  transition: transform 0.15s ease;
+
+  details[open] > .foldSummary > & {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.foldBody {
+  display: grid;
+  gap: $space-4;
+  border-top: 1px solid $color-line;
+  padding: $space-4 $space-5 $space-5;
+}
+
+.foldItem > .foldBody {
+  padding-inline: $space-4;
+}
+
 .sectionTitle {
   font-size: $fs-lg;
   font-weight: 700;

@@ -1,7 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { waPhone } from "@/lib/admin/clients";
-import { firstName, intakeUrl, surveyUrl } from "@/lib/admin/messages";
+import { firstName, intakeUrl, surveyUrl, waPhone } from "@/features/admin-clients";
 import { sendTemplate } from "./cloud";
 
 type OutboxItem = {

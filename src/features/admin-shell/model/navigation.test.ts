@@ -22,6 +22,11 @@ describe("admin navigation", () => {
     expect(isActivePath("/admin/clientes", "/admin/mas")).toBe(false);
   });
 
+  it("in the sidebar marks Más only on its own screen", () => {
+    expect(isActivePath("/admin/consultas", "/admin/mas", false)).toBe(false);
+    expect(isActivePath("/admin/mas", "/admin/mas", false)).toBe(true);
+  });
+
   it("hides owner-only screens from other admins", () => {
     expect(visibleItems(moreItems, false).map((item) => item.label)).toEqual([
       "Consultas",

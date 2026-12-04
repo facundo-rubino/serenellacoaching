@@ -1,0 +1,58 @@
+@use "admin-tokens" as *;
+
+.page {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: $space-5;
+}
+
+.card {
+  width: min(100%, 440px);
+  gap: $space-5;
+  padding: $space-6;
+}
+
+.brand {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: $radius-3;
+  background: $color-accent;
+  color: $color-on-accent;
+  font-size: $fs-lg;
+  font-weight: 700;
+}
+
+.hint {
+  color: $color-muted;
+  font-size: $fs-sm;
+  text-align: center;
+}
+
+.qr {
+  display: grid;
+  width: fit-content;
+  justify-self: center;
+  border: 1px solid $color-line;
+  border-radius: $radius-3;
+  // The QR needs a light background to scan, also in dark mode.
+  background: #fff;
+  padding: $space-3;
+}
+
+.secret {
+  color: $color-body;
+  font-size: $fs-sm;
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.code {
+  font-size: $fs-xl !important;
+  letter-spacing: 0.3em;
+  text-align: center;
+}

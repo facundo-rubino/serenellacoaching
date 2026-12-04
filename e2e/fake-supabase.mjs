@@ -188,6 +188,15 @@ const tables = {
       created_at: "2026-11-20T12:00:00Z",
     },
   ],
+  whatsapp_settings: () => [
+    {
+      ficha_enabled: true,
+      encuesta_enabled: true,
+      acuse_enabled: false,
+      alerta_enabled: false,
+      alert_phone: null,
+    },
+  ],
   client_summary: () => [
     { client_id: "55555555-5555-4555-8555-555555555555", days_since_last: 23, sessions_count: 4 },
     { client_id: "66666666-6666-4666-8666-666666666666", days_since_last: 140, sessions_count: 2 },
@@ -257,7 +266,6 @@ const emptyTables = new Set([
   "media_assets",
   "page_sections",
   "whatsapp_messages",
-  "whatsapp_settings",
 ]);
 
 const submissions = [];

@@ -14,8 +14,11 @@ const screens = [
   { path: "/admin/sesiones", heading: "Agenda" },
   { path: "/admin/mas", heading: "Más" },
   { path: "/admin/consultas", heading: "Consultas" },
-  { path: "/admin/sitio", heading: null },
-  { path: "/admin/avanzado", heading: null },
+  { path: "/admin/sitio", heading: "Mi sitio" },
+  { path: "/admin/avanzado", heading: "Avanzado" },
+  { path: "/admin/login", heading: "Entrar a tu panel" },
+  { path: "/admin/mfa/challenge", heading: "Código de seguridad" },
+  { path: "/admin/mfa/enroll", heading: "Protegé tu panel" },
 ];
 
 test.beforeEach(async ({ context }) => {

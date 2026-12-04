@@ -1,6 +1,6 @@
 import "server-only";
 
-import { unstable_cache } from "next/cache";
+import { unstable_cache, updateTag } from "next/cache";
 import { getSupabaseConfig } from "@/shared/supabase/config";
 import { logError } from "./log";
 
@@ -17,6 +17,11 @@ export const cacheTags = {
 export type CacheTag = (typeof cacheTags)[keyof typeof cacheTags];
 
 export const allCacheTags = Object.values(cacheTags);
+
+/** Expires the public site's cached copy of what was just edited (read-your-own-writes). */
+export function expirePublicContent(...tags: CacheTag[]) {
+  for (const tag of tags) updateTag(tag);
+}
 
 /** Safety net for edits made outside the admin (e.g. straight in Supabase). */
 const MAX_AGE_SECONDS = 60 * 60 * 24;

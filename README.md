@@ -21,11 +21,11 @@ Objetivo y roadmap: ver [`docs/VISION.md`](docs/VISION.md). Cada feature se defi
 ## Arquitectura
 
 - `src/app`: rutas App Router. Solo componen features; `(public)/` es el sitio (con header y footer), `admin/` el backoffice.
-- `src/features/<nombre>`: una carpeta por tema del sitio (`content`, `site`, `home`, `contact`, `inquiry`, `intake`, `survey`…). Adentro: `data/` (lecturas server-only), `model/` (tipos, schemas zod, lógica pura), `ui/` (componentes), `actions.ts` (server actions) e `index.ts`, la única puerta de entrada.
+- `src/features/<nombre>`: una carpeta por tema. Sitio: `content`, `site`, `home`, `contact`, `inquiry`, `intake`, `survey`… Backoffice: `admin-shell` (tema, navegación, piezas comunes), `admin-auth`, `admin-home`, `admin-clients`, `admin-agenda`, `admin-inquiries`, `admin-site`, `admin-advanced`. Adentro: `data/` (lecturas server-only), `model/` (tipos, schemas zod, lógica pura), `ui/` (componentes), `actions.ts` (server actions) e `index.ts`, la única puerta de entrada.
 - `src/shared`: lo que usan varias features: `supabase/` (clientes), `lib/` (rutas, email, helpers de formularios), `ui/` (formulario público, títulos de sección).
-- `src/lib/admin`, `src/lib/whatsapp`: backoffice y WhatsApp (se ordenan en la fase 6 de la spec 008).
+- `src/lib/whatsapp`: integración con la API de WhatsApp (webhook, cola de mensajes).
 
-Reglas (las controla `npm run lint`): archivos en kebab-case; las rutas importan `@/features/<nombre>`, nunca archivos internos ni Supabase; una feature usa otra solo por su `index.ts`; `shared/` no depende de features. Ver `docs/specs/008-limpieza-sitio-publico.md`.
+Reglas (las controla `npm run lint`): archivos en kebab-case; las rutas (sitio y admin) importan `@/features/<nombre>`, nunca archivos internos ni Supabase; una feature usa otra solo por su `index.ts`; `shared/` no depende de features. Ver `docs/specs/008-limpieza-sitio-publico.md` y `docs/specs/009-estilo-y-estructura-admin.md`.
 
 - `src/styles`: tokens y estilos globales SCSS.
 - `supabase/migrations`: esquema relacional, RLS, helpers y Storage.

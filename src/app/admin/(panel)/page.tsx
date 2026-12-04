@@ -1,6 +1,5 @@
-import { HomePage } from "@/features/admin-home";
-import { requireAdmin } from "@/lib/admin/auth";
-import { getHomeData } from "@/lib/admin/dashboard";
+import { requireAdmin } from "@/features/admin-auth";
+import { getHomeData, HomePage } from "@/features/admin-home";
 
 export const dynamic = "force-dynamic";
 
