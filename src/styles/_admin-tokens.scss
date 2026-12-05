@@ -1,20 +1,96 @@
 // Tokens del admin. Usar siempre estos, nunca valores sueltos.
+// Colores del admin: cada uno es una variable CSS (modo claro y oscuro, ver spec 008).
+// Las variables viven solo bajo .admin-root, así el sitio público no cambia.
+$color-ink: var(--a-ink);
+$color-body: var(--a-text-2);
+$color-muted: var(--a-muted);
+$color-soft: var(--a-bg);
+$color-surface: var(--a-card);
+$color-panel: var(--a-card);
+$color-border: var(--a-line);
+$color-line: var(--a-line);
+$color-line-strong: var(--a-line-strong);
+$color-text-soft: var(--a-text-2);
+$color-on-accent: var(--a-on-accent);
+$color-accent-soft: var(--a-accent-soft);
+$color-field-soft: var(--a-field);
+$color-overlay: var(--a-overlay);
+$color-card-glass: var(--a-card-glass);
+$shadow-card: var(--a-shadow-card);
+$shadow-modal: var(--a-shadow-modal);
+// Menú lateral (oscuro en los dos modos)
+$sidebar-bg: var(--a-sidebar-bg);
+$sidebar-fg: var(--a-sidebar-fg);
 // Estado
-$color-danger: #d34b3d;
-$color-danger-ink: #a7271d;
-$color-danger-soft: #fff0ec;
-$color-danger-soft-strong: #ffe7e1;
-$color-danger-line: #f2d7d2;
-$color-success: #35a66f;
-$color-success-ink: #27734b;
-$color-success-soft: #effaf4;
-$color-warning-ink: #956119;
-$color-warning-soft: #fff5e7;
-// Neutros
-$color-line: #e4ebf4;
-$color-line-strong: #cfdbea;
-$color-panel: #fcfdff;
-$color-text-soft: #566376;
+$color-danger: var(--a-danger);
+$color-danger-ink: var(--a-danger-ink);
+$color-danger-soft: var(--a-danger-soft);
+$color-danger-soft-strong: var(--a-danger-soft-strong);
+$color-danger-line: var(--a-danger-line);
+$color-success: var(--a-success);
+$color-success-ink: var(--a-success-ink);
+$color-success-soft: var(--a-success-soft);
+$color-warning-ink: var(--a-warning-ink);
+$color-warning-soft: var(--a-warning-soft);
+
+@mixin admin-light-vars {
+  --a-bg: #f8f4ee;
+  --a-card: #ffffff;
+  --a-field: #f1ebe2;
+  --a-ink: #222222;
+  --a-text-2: #555049;
+  --a-muted: #8a847b;
+  --a-line: #e8e0d4;
+  --a-line-strong: #d6cbbb;
+  --a-accent-soft: #ffe9e2;
+  --a-on-accent: #ffffff;
+  --a-overlay: rgba(34, 28, 20, 0.55);
+  --a-card-glass: rgba(255, 255, 255, 0.96);
+  --a-shadow-card: 0 8px 28px rgba(60, 40, 20, 0.07);
+  --a-shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.28);
+  --a-sidebar-bg: #222222;
+  --a-sidebar-fg: #ffffff;
+  --a-danger: #d34b3d;
+  --a-danger-ink: #a7271d;
+  --a-danger-soft: #fff0ec;
+  --a-danger-soft-strong: #ffe7e1;
+  --a-danger-line: #f2d7d2;
+  --a-success: #35a66f;
+  --a-success-ink: #27734b;
+  --a-success-soft: #effaf4;
+  --a-warning-ink: #956119;
+  --a-warning-soft: #fff5e7;
+}
+
+@mixin admin-dark-vars {
+  --a-bg: #1c1a17;
+  --a-card: #26231f;
+  --a-field: #2f2b26;
+  --a-ink: #f4efe8;
+  --a-text-2: #cfc8bd;
+  --a-muted: #9a9388;
+  --a-line: #3a352f;
+  --a-line-strong: #4b453d;
+  --a-accent-soft: #3b2a24;
+  --a-on-accent: #1c1a17;
+  --a-overlay: rgba(0, 0, 0, 0.65);
+  --a-card-glass: rgba(38, 35, 31, 0.96);
+  --a-shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --a-shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.6);
+  --a-sidebar-bg: #141210;
+  --a-sidebar-fg: #f4efe8;
+  --a-danger: #ff7f70;
+  --a-danger-ink: #ffa89d;
+  --a-danger-soft: #3a2420;
+  --a-danger-soft-strong: #472a25;
+  --a-danger-line: #5a3530;
+  --a-success: #5fcf94;
+  --a-success-ink: #7bd6a4;
+  --a-success-soft: #1f2e26;
+  --a-warning-ink: #f0c27a;
+  --a-warning-soft: #322a1b;
+}
+
 // Espaciado (grilla de 4)
 $space-1: 4px;
 $space-2: 8px;

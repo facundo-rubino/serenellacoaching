@@ -1,5 +1,19 @@
-@use "../../styles/tokens" as *;
+@use "../../styles/tokens" as pub;
 @use "../../styles/admin-tokens" as *;
+
+:global(.admin-root) {
+  @include admin-light-vars;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(.admin-root:not([data-theme="light"])) {
+    @include admin-dark-vars;
+  }
+}
+
+:global(.admin-root[data-theme="dark"]) {
+  @include admin-dark-vars;
+}
 
 .dashboardShell,
 .adminPage,
@@ -22,8 +36,8 @@
   height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow-y: auto;
-  background: $color-ink;
-  color: $color-surface;
+  background: $sidebar-bg;
+  color: $sidebar-fg;
   padding: $space-6 $space-4 $space-5;
 }
 
@@ -32,7 +46,7 @@
   min-height: 58px;
   align-items: center;
   gap: $space-3;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, $sidebar-fg 10%, transparent);
   padding: 0 $space-2 $space-5;
 
   > span {
@@ -42,8 +56,8 @@
     flex: 0 0 40px;
     place-items: center;
     border-radius: $radius-4;
-    background: $color-accent;
-    color: $color-surface;
+    background: pub.$color-accent;
+    color: $color-on-accent;
     font-family: var(--font-poppins), sans-serif;
     font-size: $fs-xl;
     font-weight: 700;
@@ -61,7 +75,7 @@
   }
 
   small {
-    color: rgba(255, 255, 255, 0.55);
+    color: color-mix(in srgb, $sidebar-fg 55%, transparent);
     font-size: $fs-xs;
   }
 
@@ -72,7 +86,7 @@
     margin-left: auto;
     border: 0;
     background: transparent;
-    color: $color-surface;
+    color: $sidebar-fg;
     font-size: $fs-2xl;
     line-height: 1;
   }
@@ -86,7 +100,7 @@
 
   > p {
     margin: 0 $space-3 $space-2;
-    color: rgba(255, 255, 255, 0.42);
+    color: color-mix(in srgb, $sidebar-fg 42%, transparent);
     font-size: $fs-xs;
     font-weight: 800;
     letter-spacing: 1.2px;
@@ -99,7 +113,7 @@
     align-items: center;
     gap: $space-3;
     border-radius: $radius-3;
-    color: rgba(255, 255, 255, 0.68);
+    color: color-mix(in srgb, $sidebar-fg 68%, transparent);
     font-size: $fs-sm;
     font-weight: 700;
     padding: $space-3 $space-3;
@@ -108,8 +122,8 @@
       color 0.2s ease;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.07);
-      color: $color-surface;
+      background: color-mix(in srgb, $sidebar-fg 7%, transparent);
+      color: $sidebar-fg;
     }
   }
 
@@ -126,18 +140,18 @@
 }
 
 .sidebarNav .sidebarLinkActive {
-  background: rgba(255, 116, 83, 0.16);
-  color: $color-surface;
+  background: rgba(pub.$color-accent, 0.16);
+  color: $sidebar-fg;
 
   svg {
-    color: $color-accent;
+    color: pub.$color-accent;
   }
 }
 
 .sidebarFooter {
   display: grid;
   gap: $space-3;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid color-mix(in srgb, $sidebar-fg 10%, transparent);
   padding: $space-5 $space-2 0;
 
   > a,
@@ -147,17 +161,17 @@
     min-height: 42px;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid color-mix(in srgb, $sidebar-fg 14%, transparent);
     border-radius: $radius-2;
     background: transparent;
-    color: rgba(255, 255, 255, 0.72);
+    color: color-mix(in srgb, $sidebar-fg 72%, transparent);
     font-size: $fs-sm;
     font-weight: 700;
     padding: $space-2 $space-3;
 
     &:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-      color: $color-surface;
+      border-color: color-mix(in srgb, $sidebar-fg 28%, transparent);
+      color: $sidebar-fg;
     }
   }
 }
@@ -176,7 +190,7 @@
     flex: 0 0 36px;
     place-items: center;
     border-radius: $radius-pill;
-    background: rgba(255, 255, 255, 0.12);
+    background: color-mix(in srgb, $sidebar-fg 12%, transparent);
     font-weight: 800;
   }
 
@@ -197,7 +211,7 @@
   }
 
   small {
-    color: rgba(255, 255, 255, 0.5);
+    color: color-mix(in srgb, $sidebar-fg 50%, transparent);
     font-size: $fs-xs;
   }
 }
@@ -238,7 +252,7 @@
   border: 1px solid $color-border;
   border-radius: $radius-3;
   background: $color-surface;
-  box-shadow: 0 8px 28px rgba(30, 54, 86, 0.07);
+  box-shadow: $shadow-card;
 }
 
 .adminHeader {
@@ -261,7 +275,7 @@
 
 .kicker {
   margin: 0;
-  color: $color-accent;
+  color: pub.$color-accent;
   font-size: $fs-xs;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -303,7 +317,7 @@
   }
 
   strong {
-    color: $color-accent;
+    color: pub.$color-accent;
     font-size: $fs-2xl;
     line-height: 1;
   }
@@ -462,13 +476,13 @@
       box-shadow 0.2s ease;
 
     &:focus {
-      border-color: $color-accent;
-      box-shadow: 0 0 0 3px rgba(255, 116, 83, 0.12);
+      border-color: pub.$color-accent;
+      box-shadow: 0 0 0 3px rgba(pub.$color-accent, 0.12);
     }
   }
 
   input[readonly] {
-    background: $color-soft;
+    background: $color-field-soft;
     color: $color-muted;
   }
 
@@ -486,13 +500,13 @@
     min-height: 44px;
     border: 0;
     border-radius: $radius-2;
-    background: $color-accent;
-    color: $color-surface;
+    background: pub.$color-accent;
+    color: $color-on-accent;
     font-weight: 800;
     padding: $space-3 $space-5;
 
     &:hover:not(:disabled) {
-      background: $color-accent-strong;
+      background: pub.$color-accent-strong;
     }
 
     &:disabled {
@@ -697,7 +711,7 @@
   display: inline-flex;
   min-height: 42px;
   align-items: center;
-  color: $color-accent;
+  color: pub.$color-accent;
   font-weight: 800;
 }
 
@@ -733,7 +747,7 @@
   z-index: 2000;
   display: grid;
   place-items: center;
-  background: rgba(16, 24, 36, 0.58);
+  background: $color-overlay;
   padding: $space-5;
 }
 
@@ -744,7 +758,7 @@
   gap: $space-4;
   border-radius: $radius-4;
   background: $color-surface;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+  box-shadow: $shadow-modal;
   padding: $space-6;
 
   h2 {
@@ -833,7 +847,7 @@
     z-index: 90;
     display: block;
     border: 0;
-    background: rgba(16, 24, 36, 0.5);
+    background: $color-overlay;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
@@ -853,8 +867,8 @@
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
     border-bottom: 1px solid $color-border;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 4px 18px rgba(30, 54, 86, 0.06);
+    background: $color-card-glass;
+    box-shadow: $shadow-card;
     padding: $space-3 $space-4;
 
     > button,
@@ -985,8 +999,8 @@
   align-items: center;
   justify-content: center;
   border-radius: $radius-3;
-  background: $color-accent;
-  color: $color-surface;
+  background: pub.$color-accent;
+  color: $color-on-accent;
   padding: 0 $space-6;
   font-size: $fs-base;
   font-weight: 800;
@@ -1086,6 +1100,6 @@
   }
 
   .bottomNavActive {
-    color: $color-accent;
+    color: pub.$color-accent;
   }
 }
