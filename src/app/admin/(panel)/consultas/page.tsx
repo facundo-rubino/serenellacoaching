@@ -39,7 +39,7 @@ export default async function InquiriesPage() {
             <p>
               {date}
               {inquiry.course_label ? ` · Curso: ${inquiry.course_label}` : ""}
-              {inquiry.kind === "whatsapp" ? " · Te escribió por WhatsApp" : ""}
+              {inquiry.kind === "whatsapp" ? " · Te escribió por WhatsApp" : " · Desde el sitio"}
               {inquiry.handled_at ? " · Respondida" : ""}
             </p>
             {inquiry.message ? <p style={{ whiteSpace: "pre-wrap" }}>{inquiry.message}</p> : null}
