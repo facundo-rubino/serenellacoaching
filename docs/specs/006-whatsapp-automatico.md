@@ -47,9 +47,8 @@ Textos propuestos para que Meta los apruebe (idioma `es`):
 
 ## Números
 
-- **Número oficial**: el que Serenella usa hoy en WhatsApp Business con sus clientes. No se toca hasta que todo esté probado; recién ahí se conecta por coexistencia.
-- **Número de prueba**: un chip nuevo, solo para probar. Se registra directo en la API, sin la app WhatsApp Business ni coexistencia. Ese número queda solo en la API: no se puede usar desde ninguna app de WhatsApp.
-- Al pasar al número oficial, cambian `WHATSAPP_PHONE_NUMBER_ID` y las plantillas: las plantillas son de cada cuenta de WhatsApp Business, así que si el número oficial queda en otra cuenta hay que aprobarlas de nuevo.
+- Se usa solo el **número oficial**: el que Serenella ya usa en WhatsApp Business con sus clientes, conectado por coexistencia. No hay número de prueba.
+- Como es su número real, las pruebas se hacen con las automatizaciones apagadas y mandando solo a números propios (el de Facundo y el de ella).
 
 ## Requisitos previos (los hace Facundo con ella)
 
