@@ -45,6 +45,12 @@ Textos propuestos para que Meta los apruebe (idioma `es`):
 - **Escritura desde el servidor** (webhook y cron) con la `service_role` key, solo en el servidor (`server-only`).
 - **Importar clientes**: pausar la automatización 1 antes de correr el importador.
 
+## Números
+
+- **Número oficial**: el que Serenella usa hoy en WhatsApp Business con sus clientes. No se toca hasta que todo esté probado; recién ahí se conecta por coexistencia.
+- **Número de prueba**: un chip nuevo, solo para probar. Se registra directo en la API, sin la app WhatsApp Business ni coexistencia. Ese número queda solo en la API: no se puede usar desde ninguna app de WhatsApp.
+- Al pasar al número oficial, cambian `WHATSAPP_PHONE_NUMBER_ID` y las plantillas: las plantillas son de cada cuenta de WhatsApp Business, así que si el número oficial queda en otra cuenta hay que aprobarlas de nuevo.
+
 ## Requisitos previos (los hace Facundo con ella)
 
 1. Cuenta de Meta Business (business.facebook.com) a nombre de Serenella.
